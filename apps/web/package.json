@@ -1,0 +1,35 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "node scripts/copy-plugins.mjs && next build",
+    "start": "next start",
+    "lint": "eslint --max-warnings 0",
+    "check-types": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/ui": "workspace:*",
+    "found": "workspace:*",
+    "hex-pad": "workspace:*",
+    "next": "16.3.8",
+    "practice-room": "workspace:*",
+    "react": "19.2.8",
+    "sigil-booth": "workspace:*",
+    "veritas-8": "workspace:*",
+    "witch-audio": "workspace:*",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "26.4.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2"
+  }
+}

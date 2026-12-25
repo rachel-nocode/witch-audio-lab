@@ -1,0 +1,197 @@
+.shelf {
+  margin-top: 28px;
+}
+
+.shelfHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.shelfTitle {
+  font: 300 44px/1 var(--numbers);
+}
+
+.count,
+.label {
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.count {
+  margin-top: 6px;
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+.searchInput {
+  composes: ticks from "../ticks.module.css";
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 16px;
+  appearance: none;
+}
+
+.searchInput::placeholder {
+  color: var(--grey);
+}
+
+/* Status filter */
+.chips {
+  display: flex;
+  gap: 4px;
+  margin: 16px -16px 0;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip,
+.chipActive {
+  composes: ticks from "../ticks.module.css";
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.chip:not(:hover) {
+  --tick: transparent;
+  color: var(--grey);
+}
+
+.chipActive,
+.chipActive:hover {
+  --tick: var(--hot);
+  color: var(--hot);
+}
+
+/* Grid */
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Plugin card */
+.card {
+  display: flex;
+}
+
+.cardBody {
+  composes: ticks from "../ticks.module.css";
+  --long: 14px;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.cardKind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+/* A small six-sided lamp, like the dot in the name. */
+.lamp {
+  width: 9px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.cardName {
+  font: 500 27px/1 var(--numbers);
+}
+
+/* A built plugin: the whole card opens it. */
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cardBlurb {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cardStatusRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.cardStatusRow [data-status] {
+  color: var(--light);
+}
+
+/* The way from idea to shipped, as a ruler. */
+.meterTrack {
+  height: 8px;
+  margin-top: 6px;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--grey) 0 1px,
+      transparent 1px calc((100% - 1px) / 10)
+    )
+    0 100% / 100% 6px no-repeat;
+  border-bottom: 1px solid var(--grey);
+}
+
+.meterFill {
+  height: 100%;
+  border-bottom: 2px solid var(--light);
+  border-right: 2px solid var(--hot);
+}
+
+.cardTags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--grey);
+}
+
+/* Lies above the link that covers the whole card. */
+.join {
+  composes: ticks from "../ticks.module.css";
+  --tick: var(--hot);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--hot);
+  text-decoration: none;
+}
+
+/* Empty state */
+.empty {
+  margin-top: 24px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--grey);
+}
+
+.emptyTitle {
+  margin-bottom: 6px;
+  font: 500 24px/1 var(--numbers);
+  color: var(--ink);
+}

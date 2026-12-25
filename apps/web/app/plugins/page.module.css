@@ -1,0 +1,44 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    calc(64px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.back {
+  composes: ticks from "../ticks.module.css";
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.logo {
+  font: 700 25px/1 var(--numbers);
+  letter-spacing: 0.01em;
+}
+
+.logo i {
+  color: var(--hot);
+  font-style: normal;
+  text-shadow: 0 0 10px var(--hot);
+}
+
+.footer {
+  margin-top: 40px;
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.footer a {
+  text-decoration: underline;
+}

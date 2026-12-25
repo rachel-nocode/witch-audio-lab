@@ -1,0 +1,9 @@
+{
+  "name": "@repo/home-link",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./home-link.css": "./home-link.css"
+  }
+}

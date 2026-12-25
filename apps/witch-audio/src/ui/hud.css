@@ -1,0 +1,185 @@
+/* The head-up display: what floats on the windshield.
+   Sizes are counted in --u, which hud.ts sets so that the display fits the stage. */
+
+.stage {
+  --u: 1px;
+  --glow: 0 0 7px color-mix(in srgb, var(--light) 60%, transparent), 0 0 2px var(--ground);
+  --glass: color-mix(in srgb, var(--ground) 82%, transparent);
+}
+.hud {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: calc(var(--u) * 70) minmax(0, 1fr) auto / calc(var(--u) * 56) minmax(0, 1fr) calc(var(--u) * 56);
+  overflow: clip;
+  color: var(--light);
+  text-shadow: var(--glow);
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+/* Behind the readings the picture gets darker. */
+.hud::before {
+  --most: color-mix(in srgb, var(--ground) 92%, transparent);
+  --much: color-mix(in srgb, var(--ground) 80%, transparent);
+  --some: color-mix(in srgb, var(--ground) 60%, transparent);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--much), transparent calc(var(--u) * 82), transparent calc(100% - var(--u) * 82), var(--much)),
+    linear-gradient(var(--most), var(--some) calc(var(--u) * 42), transparent calc(var(--u) * 90), transparent calc(100% - var(--u) * 78), var(--some) calc(100% - var(--u) * 26), var(--much));
+}
+.bare .hud { visibility: hidden; opacity: 0; transition: opacity 0.18s, visibility 0s 0.18s; }
+.hud b { font-weight: 400; color: var(--ink); }
+.hud small { font-size: calc(var(--u) * 10); letter-spacing: 0.05em; text-transform: uppercase; }
+.hud svg { width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); fill: none; stroke: var(--light); stroke-width: 1.2; overflow: visible; }
+
+/* The song as a tape. One bar is 7 units wide. */
+.tape {
+  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
+  height: calc(var(--u) * 44);
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  cursor: ew-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+.course { position: absolute; inset: 0 auto calc(var(--u) * 4) 50%; will-change: transform; }
+.tape .leg {
+  position: absolute;
+  left: calc(var(--at) * 7 * var(--u));
+  display: block;
+  width: calc(var(--bars) * 7 * var(--u));
+  height: 100%;
+  min-height: 0;
+  padding: 0 0 calc(var(--u) * 4) calc(var(--u) * 6);
+  font-size: calc(var(--u) * 11);
+  letter-spacing: 0.06em;
+  line-height: calc(var(--u) * 16);
+  text-align: left;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  color: inherit;
+  cursor: inherit;
+  /* From the front: where it starts, every fourth bar, every bar, and how much plays. */
+  background:
+    linear-gradient(var(--light) 0 0) 0 100% / 1px calc(var(--u) * 27),
+    repeating-linear-gradient(90deg, var(--light) 0 1px, transparent 1px calc(var(--u) * 28)) 0 100% / 100% calc(var(--u) * 6),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--light) 60%, transparent) 0 1px, transparent 1px calc(var(--u) * 7)) 0 100% / 100% calc(var(--u) * 3),
+    linear-gradient(0deg, color-mix(in srgb, var(--main) 45%, transparent), color-mix(in srgb, var(--main) 12%, transparent)) 0 100% / 100% calc(var(--full) * var(--u) * 24);
+  background-repeat: no-repeat;
+}
+.tape .leg[data-here] { color: var(--ink); }
+/* The section that comes at the next bar line because somebody asked for it. */
+.tape .leg[data-next] { --main: var(--warm); --light: var(--warm); color: var(--warm); }
+
+.bar-box { grid-area: 1 / 1 / 2 / -1; justify-self: center; position: relative; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 5); width: calc(var(--u) * 68); height: calc(var(--u) * 30); margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 8); }
+.bar-box, .reading { isolation: isolate; }
+.bar-box svg { position: absolute; inset: 0; z-index: -1; fill: var(--glass); }
+.bar-box b, .reading b { font-size: calc(var(--u) * 15); }
+/* Where the box has no room, a small arrow marks the place on the tape. */
+.hud::after { content: ""; position: absolute; left: calc(50% - var(--u) * 5); top: calc(var(--u) * 39); display: none; width: calc(var(--u) * 10); height: calc(var(--u) * 6); background: var(--light); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* The two moving scales. --edge is what they leave free above and below. */
+.scale { --edge: max(calc(var(--u) * 16), calc(50% - max(var(--u) * 74, 24%))); position: relative; }
+.scale.right { grid-column: 3; }
+.scale small { position: absolute; top: calc(var(--edge) - var(--u) * 16); left: calc(var(--u) * 8); white-space: nowrap; letter-spacing: 0.04em; text-transform: none; }
+.scale.right small { left: auto; right: calc(var(--u) * 8); }
+.window { position: absolute; inset: var(--edge) 0; overflow: clip; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.marks { position: absolute; inset: 50% 0 auto; will-change: transform; }
+.marks i { position: absolute; top: calc(var(--n) * -24 * var(--u) - 7 * var(--u)); right: calc(var(--u) * 20); font-size: calc(var(--u) * 10.5); font-style: normal; line-height: calc(var(--u) * 14); }
+.right .marks i { right: auto; left: calc(var(--u) * 20); }
+.marks i::before, .marks i::after { content: ""; position: absolute; top: 50%; right: calc(var(--u) * -13); width: calc(var(--u) * 9); height: 1px; background: currentColor; }
+.marks i::after { top: calc(var(--u) * -5); width: calc(var(--u) * 5); opacity: 0.7; }
+.right .marks i::before, .right .marks i::after { right: auto; left: calc(var(--u) * -13); }
+.reading { position: absolute; left: calc(var(--u) * 4); top: calc(50% - var(--u) * 11); display: grid; place-items: center; width: calc(var(--u) * 50); height: calc(var(--u) * 22); padding-right: calc(var(--u) * 12); }
+.right .reading { left: auto; right: calc(var(--u) * 4); padding: 0 0 0 calc(var(--u) * 12); }
+.reading svg { position: absolute; inset: 0; z-index: -1; fill: var(--ground); }
+
+/* Straight ahead: the horizon tilts with Groove and moves with Mood, the small craft drifts. Only over scenery. */
+.view-port { grid-area: 2 / 2; position: relative; display: grid; place-items: center; }
+.view-port > * { grid-area: 1 / 1; }
+.hud:not(.wide) .view-port > * { display: none; }
+.horizon { display: grid; place-items: center; height: 100%; opacity: 0.55; }
+.hud .horizon svg { width: auto; height: min(calc(var(--u) * 100), 70%); aspect-ratio: 1.6; }
+.hud .view-port > svg { stroke-width: 1.6; }
+
+.target { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s; }
+.target.on { opacity: 1; }
+.hud .target svg { position: absolute; left: calc(var(--u) * -21); top: calc(var(--u) * -21); stroke: var(--hot); stroke-width: 1.8; }
+.target p { --off: calc(var(--u) * 26); position: absolute; top: var(--off); left: 0; display: flex; gap: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6); translate: -50% 0; background: var(--glass); font-size: calc(var(--u) * 11.5); line-height: calc(var(--u) * 18); letter-spacing: 0.04em; text-transform: uppercase; text-shadow: none; white-space: nowrap; }
+.target.idle p { --off: calc(var(--u) * 33); }
+.target[data-name="above"] p { top: auto; bottom: var(--off); }
+.target[data-name="right"] p { top: 0; left: var(--off); translate: 0 -50%; }
+.target[data-name="left"] p { top: 0; left: auto; right: var(--off); translate: 0 -50%; }
+.target b { color: var(--hot); }
+.target span { min-width: 2ch; text-align: right; color: var(--ink); }
+.target span:empty { display: none; }
+
+/* While a finger plays the picture, the readings step back, and its two controls stand where the tape was. */
+.played .hud { opacity: 0.3; }
+.played :is(.tape, .bar-box, .target), .played .hud::after { visibility: hidden; }
+.playing, .plays { grid-area: 1 / 1; display: flex; opacity: 0; color: var(--light); text-shadow: var(--glow); pointer-events: none; }
+.playing { align-self: start; justify-content: space-between; padding: calc(var(--u) * 6) calc(var(--u) * 13) calc(var(--u) * 16); background: linear-gradient(var(--ground), color-mix(in srgb, var(--ground) 70%, transparent) 60%, transparent); transition: opacity 0.18s; }
+.played .playing { opacity: 1; }
+.played .plays { visibility: hidden; }
+.playing p { display: var(--line, grid); flex-direction: row; align-items: baseline; column-gap: calc(var(--u) * 9); }
+.playing p + p { flex-direction: row-reverse; justify-items: end; }
+.playing b { font-size: calc(var(--u) * var(--figure, 19)); font-weight: 400; line-height: 1.2; color: var(--ink); }
+/* On clear glass and on a low stage they take a single line. */
+.bare .playing { --line: flex; --figure: 15; }
+:is(.playing, .plays) small { display: flex; align-items: center; gap: calc(var(--u) * 6); font-size: calc(var(--u) * 11); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+:is(.playing, .plays) svg { width: calc(var(--u) * 15); height: calc(var(--u) * 10); fill: none; stroke: var(--hot); stroke-width: 2; }
+/* A new picture says for a moment what it does. */
+.plays { place-self: end center; gap: calc(var(--u) * 18); margin-bottom: calc(var(--u) * 54); padding: calc(var(--u) * 5) calc(var(--u) * 12); background: var(--glass); }
+.bare .plays { margin-bottom: calc(var(--u) * 12); }
+
+.foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: calc(var(--u) * 12); min-width: 0; padding: 0 calc(var(--u) * 13) calc(var(--u) * 10); line-height: 1.3; }
+.foot p { display: grid; min-width: 0; white-space: nowrap; }
+.foot small { overflow: hidden; text-overflow: ellipsis; }
+.foot b { font-size: calc(var(--u) * 14); }
+.foot .next { flex: none; text-align: right; }
+.foot [data-kind="jump to"] b { color: var(--warm); }
+
+/* ------------------------------------------------------------ less room */
+
+@container stage (max-height: 249.9px) {
+  .hud { grid-template-rows: calc(var(--u) * 48) minmax(0, 1fr) auto; }
+  .hud:not(.wide) .bar-box { display: none; }
+  .hud:not(.wide)::after { display: block; }
+  .foot { padding-bottom: calc(var(--u) * 7); }
+  .foot p { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: flex-end; gap: calc(var(--u) * 9); }
+  .foot b { font-size: calc(var(--u) * 12.5); }
+  .foot .next { flex-direction: row; }
+  .foot [data-kind="next"] small { display: none; }
+  .plays { margin-bottom: calc(var(--u) * 20); }
+}
+@container stage (max-height: 169.9px) or (max-width: 299.9px) {
+  .scale { display: none; }
+  .view-port { grid-column: 1 / -1; }
+  .hud .bar-box { display: none; }
+  .hud::after { display: block; }
+  .hud::before { background: linear-gradient(var(--most), var(--some) calc(var(--u) * 42), transparent calc(var(--u) * 90), transparent calc(100% - var(--u) * 44), var(--much)); }
+}
+@container stage (max-height: 169.9px) {
+  .hud .view-port > *, .plays { display: none; }
+}
+@container stage (max-height: 139.9px) {
+  .playing { --line: flex; --figure: 15; }
+}
+@container stage (max-width: 339.9px) {
+  .playing svg { display: none; }
+}
+@container stage (max-height: 124.9px) {
+  .target { display: none; }
+}
+@container stage (max-height: 87.9px) {
+  .hud { grid-template-rows: 100% 0 0; }
+  .foot { display: none; }
+}
+@container stage (max-height: 59.9px) {
+  .tape { height: 100%; }
+}

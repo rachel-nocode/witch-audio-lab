@@ -1,0 +1,62 @@
+/* The shared "Home" button. Each plugin tunes the --home-* variables to fit its look. */
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  box-sizing: border-box;
+  min-width: var(--home-size, 36px);
+  min-height: var(--home-size, 36px);
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--home-line, currentColor);
+  border-radius: var(--home-radius, 999px);
+  background: var(--home-bg, transparent);
+  color: var(--home-fg, inherit);
+  font: var(--home-font, 600 13px/1 system-ui, sans-serif);
+  letter-spacing: var(--home-tracking, normal);
+  text-transform: var(--home-case, none);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.home-link::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--home-icon) center / contain no-repeat;
+  mask: var(--home-icon) center / contain no-repeat;
+  --home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11.5 12 4l9 7.5'/%3E%3Cpath d='M5.5 9.5V20h13V9.5'/%3E%3Cpath d='M10 20v-5h4v5'/%3E%3C/svg%3E");
+}
+.home-link:hover {
+  color: var(--home-accent, currentColor);
+  border-color: var(--home-accent, currentColor);
+}
+.home-link:focus-visible {
+  outline: 2px solid var(--home-accent, currentColor);
+  outline-offset: 2px;
+}
+
+/* touch screens: keep it easy to hit */
+@media (pointer: coarse) {
+  .home-link {
+    min-width: max(var(--home-size, 36px), 40px);
+    min-height: max(var(--home-size, 36px), 40px);
+  }
+}
+
+/* folded phone: icon only, label kept for screen readers */
+@media (max-width: 599px) {
+  .home-link { padding: 0; }
+  .home-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

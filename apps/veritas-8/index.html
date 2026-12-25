@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Veritas-8</title>
+<meta name="description" content="Polyphonic subtractive synthesizer with a live test bench that proves its DSP.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <a class="home-link" href="/"><span>Home</span></a>
+    <div class="brand">
+      <h1 class="wordmark">VERITAS<b>·</b>8</h1>
+      <span class="tagline">Eight-voice subtractive synthesizer that shows its work — every claim below is measured live from the engine.</span>
+    </div>
+    <div class="ctl-group">
+      <button class="btn primary" id="power" type="button">▶ Start engine</button>
+      <span class="status-chip" id="engineStatus">engine off</span>
+      <button class="btn" id="midiStatus" type="button">MIDI</button>
+    </div>
+    <div class="ctl-group" aria-label="Oscillator A/B">
+      <div class="ab" id="ab" role="group" aria-label="Oscillator mode">
+        <span class="thumb"></span>
+        <button type="button" id="abBlep" aria-pressed="true">Band-limited</button>
+        <button type="button" id="abNaive" aria-pressed="false">Naive</button>
+      </div>
+      <span class="kbd-hint">SPACE</span>
+      <button class="btn" id="aliasDemo" type="button">Alias demo</button>
+    </div>
+  </header>
+
+  <nav class="presets" id="presets" aria-label="Presets"><span class="lbl">Presets</span></nav>
+
+  <section class="line" id="line" aria-label="Line for the song" hidden>
+    <div class="line-bar">
+      <span class="pick"><span class="sl wide">Plays the</span><span class="seg" id="partSeg"></span></span>
+      <span class="pick"><span class="sl">Bars</span><span class="seg" id="barsSeg"></span></span>
+      <span class="pick" id="pagePick"><span class="sl">Showing</span><span class="seg" id="pageSeg"></span></span>
+    </div>
+    <div class="roll" id="roll" role="application" aria-label="Notes of the line. Tap to add or remove, drag to make longer"></div>
+    <div class="line-bar">
+      <button class="btn" id="rec" type="button" aria-pressed="false">● Record</button>
+      <button class="btn" id="newLine" type="button">New line</button>
+      <button class="btn" id="undo" type="button">Undo</button>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="line-bar">
+      <button class="btn" id="follow" type="button" aria-pressed="true">Follow chords</button>
+      <button class="btn" id="alone" type="button" aria-pressed="false"></button>
+      <button class="btn" id="inSong" type="button" aria-pressed="false">In song</button>
+    </div>
+    <p class="line-say" id="lineSay" role="status"></p>
+  </section>
+
+  <div class="main">
+    <!-- ───────────── SYNTH ───────────── -->
+    <div class="rack">
+      <div class="row r-osc">
+        <section class="mod">
+          <h3>Oscillators <small>4-point polyBLEP / polyBLAMP · run at 2× then half-band decimated</small></h3>
+          <div class="osc-groups">
+            <div class="osc-g"><span class="gl">Saw</span><div class="knobs" data-knobs="sawLvl,sawFine"></div></div>
+            <div class="osc-g"><span class="gl">Pulse · PWM</span><div class="knobs" data-knobs="pulLvl,pulSemi,pulFine,pw"></div></div>
+            <div class="osc-g"><span class="gl">Triangle</span><div class="knobs" data-knobs="triLvl,triSemi"></div></div>
+            <div class="osc-g"><span class="gl">Sub · Noise</span><div class="knobs" data-knobs="subLvl,noise"></div></div>
+          </div>
+        </section>
+      </div>
+      <div class="row r-filter">
+        <section class="mod">
+          <h3>Ladder filter <small>ZDF · TPT · tanh in the loop</small></h3>
+          <div class="knobs">
+            <div class="knobs" data-knobs="cutoff,res" data-size="lg"></div>
+            <div class="knobs" data-knobs="fEnv,keytrk,fVel"></div>
+            <div class="seg-wrap"><span class="sl">Mode</span><div class="seg" data-seg="fMode"></div></div>
+          </div>
+        </section>
+        <section class="mod">
+          <h3>Filter env <small>exp. segments</small></h3>
+          <div class="knobs" data-knobs="fA,fD,fS,fR"></div>
+          <canvas class="env-shape" id="envF" width="300" height="38" aria-label="Filter envelope shape"></canvas>
+        </section>
+        <section class="mod">
+          <h3>Amp env <small>exp. segments</small></h3>
+          <div class="knobs" data-knobs="aA,aD,aS,aR,aVel"></div>
+          <canvas class="env-shape" id="envA" width="300" height="38" aria-label="Amplitude envelope shape"></canvas>
+        </section>
+      </div>
+      <div class="row r-mod">
+        <section class="mod">
+          <h3>LFOs</h3>
+          <div class="lfo-pair">
+            <div class="lfo-line"><span class="ll">LFO 1 · free-running</span><div class="knobs" data-knobs="l1Rate"></div><div class="seg-wrap"><span class="sl">Shape</span><div class="seg" data-seg="l1Shape"></div></div></div>
+            <div class="lfo-line"><span class="ll">LFO 2 · key-synced</span><div class="knobs" data-knobs="l2Rate"></div><div class="seg-wrap"><span class="sl">Shape</span><div class="seg" data-seg="l2Shape"></div></div></div>
+          </div>
+        </section>
+        <section class="mod">
+          <h3>Mod matrix <small>depth per route · bipolar</small></h3>
+          <div class="matrix" id="matrix">
+            <span></span><span class="mh">Pitch</span><span class="mh">PWM</span><span class="mh">Cutoff</span><span class="mh">Amp</span>
+            <span class="rl">LFO 1</span><div data-knobs="m1Pitch" data-nolabel></div><div data-knobs="m1Pwm" data-nolabel></div><div data-knobs="m1Cut" data-nolabel></div><div data-knobs="m1Amp" data-nolabel></div>
+            <span class="rl">LFO 2</span><div data-knobs="m2Pitch" data-nolabel></div><div data-knobs="m2Pwm" data-nolabel></div><div data-knobs="m2Cut" data-nolabel></div><div data-knobs="m2Amp" data-nolabel></div>
+          </div>
+        </section>
+      </div>
+      <div class="row r-fx">
+        <section class="mod"><h3>Drive <small>4× OS</small></h3><div class="knobs" data-knobs="drive"></div></section>
+        <section class="mod"><h3>Delay <small>ping-pong</small></h3><div class="knobs" data-knobs="dTime,dFb,dTone,dMix"></div></section>
+        <section class="mod"><h3>Plate <small>Dattorro</small></h3><div class="knobs" data-knobs="rSize,rDamp,rPre,rMix"></div></section>
+        <section class="mod"><h3>Out</h3><div class="knobs" data-knobs="master"></div></section>
+      </div>
+    </div>
+
+    <!-- ───────────── TEST BENCH ───────────── -->
+    <div class="bench">
+      <div class="bench-title">
+        <h2>Test bench</h2>
+        <p>Tap: <span class="seg" id="tapSeg"><button type="button" data-tap="pre" aria-pressed="true">Voices · pre-FX</button><button type="button" data-tap="post" aria-pressed="false">Master</button></span></p>
+      </div>
+
+      <section class="scr">
+        <header>
+          <h3>Spectrum <small>8192-pt FFT · 4-term Blackman–Harris · coherent-gain corrected</small></h3>
+          <div class="inh" id="inh"><span class="v" id="inhV">—</span><span class="k">inharmonic energy vs. sounding notes</span></div>
+        </header>
+        <div class="glass spec"><canvas id="cvSpec"></canvas></div>
+        <div class="readouts" id="specRead"><span>▲ <b style="color:var(--hot)">marked</b> = partial above −100 dBFS off the harmonic grid (aliased)</span><span>│ <b style="color:var(--light)">line</b> = expected harmonic</span><span id="specPeak"></span></div>
+      </section>
+
+      <div class="duo">
+        <section class="scr">
+          <header><h3>Scope <small>rising-edge trigger</small></h3><span class="badge" id="trigBadge">no signal</span></header>
+          <div class="glass scope"><canvas id="cvScopeG"></canvas><canvas id="cvScope"></canvas></div>
+          <div class="readouts" id="scopeRead"><span>—</span></div>
+        </section>
+        <section class="scr">
+          <header><h3>Filter response <small>measured</small></h3><span class="badge" id="resBadge">waiting</span></header>
+          <div class="glass resp"><canvas id="cvResp"></canvas></div>
+          <div class="readouts" id="respRead"><span>impulse → clone of the live ladder → FFT</span></div>
+        </section>
+      </div>
+
+      <section class="scr">
+        <header><h3>DSP load <small>worklet wall-time ÷ real-time budget per 128-sample quantum</small></h3><span class="badge" id="cpuBadge">idle</span></header>
+        <div class="cpu-row">
+          <div>
+            <div class="meter-big"><span class="num" id="cpuNum">—</span><span class="readouts" style="margin:0" id="cpuSub">start the engine</span></div>
+            <div class="cpu-bar" title="red line: 40% of one core"><i id="cpuFill"></i><span class="lim"></span></div>
+          </div>
+          <canvas class="spark" id="cvSpark" aria-label="DSP load history"></canvas>
+        </div>
+        <div class="voices" id="voices"></div>
+        <div class="voice-legend">Voice slots — bright: attack/decay · blue: sustain · dashed: release · orange: stolen, 5 ms crossfade</div>
+      </section>
+    </div>
+  </div>
+
+  <section class="play" aria-label="Keyboard">
+    <div class="wheels">
+      <div class="wheel"><div class="slot" id="bendWheel" aria-label="Pitch bend"><i></i></div><span>BEND</span></div>
+      <div class="wheel"><div class="slot" id="modWheel" aria-label="Mod wheel"><span class="fill"></span><i></i></div><span>MOD</span></div>
+    </div>
+    <div class="kb-side">
+      <div class="kb-bar">
+        <span class="oct"><span class="sl wide">Octave</span> <b id="octV">C3</b> <button class="btn" id="octDn" type="button" aria-label="Octave down">−</button> <button class="btn" id="octUp" type="button" aria-label="Octave up">+</button></span>
+        <span class="vel">Velocity <b id="velV">100</b></span>
+        <span id="heldV">held: —</span>
+      </div>
+      <div class="line-bar" id="touch" hidden>
+        <span class="seg" id="touchSeg" role="group" aria-label="What a pad plays"></span>
+        <button class="btn" id="latch" type="button" aria-pressed="false">Hold</button>
+        <button class="btn" id="inKey" type="button" aria-pressed="true">In key</button>
+      </div>
+      <div class="keys" id="keys"></div>
+      <div class="foot">
+        <span><kbd>Z</kbd>–<kbd>/</kbd> + <kbd>S</kbd><kbd>D</kbd><kbd>G</kbd>… lower octave</span>
+        <span><kbd>Q</kbd>–<kbd>]</kbd> + <kbd>2</kbd><kbd>3</kbd><kbd>5</kbd>… upper octave</span>
+        <span><kbd>←</kbd><kbd>→</kbd> octave · <kbd>↑</kbd><kbd>↓</kbd> velocity · <kbd>Space</kbd> A/B</span>
+        <span>Knobs: drag vertically · <kbd>Shift</kbd> fine · double-click resets</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

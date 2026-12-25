@@ -1,0 +1,17 @@
+{
+  "name": "found",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite --port 3002 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 3002 --strictPort"
+  },
+  "devDependencies": {
+    "@repo/home-link": "workspace:*",
+    "@repo/suite": "workspace:*",
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>found fs-1</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="device" id="device">
+  <header class="topbar">
+    <a class="home-link" href="/"><span>Home</span></a>
+    <div class="brand"><span class="wordmark">found</span><span class="model">fs-1 street sampler</span></div>
+    <button class="to-song" id="songBtn" aria-pressed="false">in song</button>
+    <button class="tempo" id="tempoBtn" aria-label="Tempo"><span id="tempoVal">124</span><small>bpm</small></button>
+    <button class="transport" id="playBtn" aria-label="Play">
+      <svg viewBox="0 0 16 16" id="playIcon"><path d="M3 1.5v13l11-6.5z"/></svg>
+    </button>
+  </header>
+  <section class="screen ticks" aria-live="polite">
+    <canvas id="scr"></canvas>
+    <div class="ro ro-top"><span id="roL"></span><span id="roR"></span></div>
+    <div class="ro ro-bot"><span id="roB"></span></div>
+  </section>
+  <section class="knobs" id="knobs"></section>
+  <nav class="modes" id="modes"></nav>
+  <main class="surface" id="surface"></main>
+</div>
+<div class="power" id="power">
+  <button class="power-btn" id="powerBtn">
+    <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+    <b>turn on</b>
+    <small>sound needs one tap to start</small>
+  </button>
+</div>
+<input type="file" id="fileIn" accept="audio/*,video/*" hidden>
+<input type="file" id="camIn" accept="video/*" capture="environment" hidden>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

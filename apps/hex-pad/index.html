@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101111">
+<title>Hex Pad</title>
+<meta name="description" content="Bend the parts of a song in time: stutters, reverses, echoes and more.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home-link" href="/"><span>Home</span></a>
+  <h1>Hex Pad</h1>
+</header>
+<main id="board">
+  <p class="alone" id="alone">Hex Pad bends the parts of a song, so it needs one to work on. <a href="/?plugin=hex-pad">Open it on your song</a></p>
+  <section class="song" id="song" aria-label="The phrase of the song">
+    <p class="say" id="say" role="status"></p>
+    <div class="lanes">
+      <div class="heads" id="heads" role="group" aria-label="Parts that the pads twist"></div>
+      <div class="roll" id="roll"><canvas id="lanes"></canvas></div>
+    </div>
+  </section>
+  <section class="pads" id="pads" aria-label="Twists"></section>
+  <section class="tools" id="tools">
+    <div class="choice" id="change" role="group" aria-label="Change it up"><span>Change it up</span></div>
+    <div class="choice" id="bars" role="group" aria-label="Repeats every"><span>Repeats every</span></div>
+    <div class="row">
+      <button type="button" class="hot" id="surprise">Surprise me</button>
+      <button type="button" id="keep">Keep moves</button>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

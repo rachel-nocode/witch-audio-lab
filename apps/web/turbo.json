@@ -1,0 +1,19 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "!.next/dev/**",
+        "public/practice-room/**",
+        "public/found/**",
+        "public/veritas-8/**",
+        "public/hex-pad/**",
+        "public/sigil-booth/**",
+        "public/witch-audio/**"
+      ]
+    }
+  }
+}

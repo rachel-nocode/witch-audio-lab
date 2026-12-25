@@ -1,0 +1,23 @@
+/* What can be touched has ticks at its corners instead of a box around it, as in the DAW. */
+.ticks {
+  --tick: var(--grey);
+  --long: 8px;
+  --thick: 1px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--tick) 0 0) 0 0 / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 0 0 / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 100% 0 / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 100% 0 / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 0 100% / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 0 100% / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 100% 100% / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 100% 100% / var(--thick) var(--long),
+    var(--fill, transparent);
+  background-repeat: no-repeat;
+}
+
+.ticks:hover {
+  --tick: var(--light);
+}

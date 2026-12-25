@@ -1,0 +1,50 @@
+/* The look of witch.audio for plugins. The DAW sends its own colors along (Link.look), so these only count on their own. */
+@import "@fontsource/share-tech-mono/latin-400.css";
+@import "@fontsource/rajdhani/latin-500.css";
+@import "@fontsource/rajdhani/latin-700.css";
+
+:root {
+  --ground: #101111;
+  --ink: #f2f2f0;
+  --deep: #0a5a72;
+  --main: #088aae;
+  --light: #4cc9ee;
+  --dim: #3b3c3c;
+  --grey: #8e9090;
+  --hot: #ff4208;
+  --warm: #f3e3a6;
+  /* One color per part of a song. */
+  --kick: #ff4208;
+  --clap: #f3e3a6;
+  --hats: #4cc9ee;
+  --perc: #a7a8a8;
+  --bass: #088aae;
+  --keys: #f2f2f0;
+  --lead: #f9965a;
+  --air: #2689a6;
+  --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --numbers: "Rajdhani", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* What can be touched has ticks at its corners instead of a box around it. Any rule of a plugin counts more than this one. */
+:where(button, input, .ticks) {
+  color: inherit;
+  font: inherit;
+  --tick: var(--grey);
+  --long: 8px;
+  --thick: 1px;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--tick) 0 0) 0 0 / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 0 0 / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 100% 0 / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 100% 0 / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 0 100% / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 0 100% / var(--thick) var(--long),
+    linear-gradient(var(--tick) 0 0) 100% 100% / var(--long) var(--thick),
+    linear-gradient(var(--tick) 0 0) 100% 100% / var(--thick) var(--long),
+    var(--fill, transparent);
+  background-repeat: no-repeat;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@repo/suite",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./link": "./src/link.ts",
+    "./sounds": "./src/sounds.ts",
+    "./scale": "./src/scale.ts",
+    "./set": "./src/set.ts",
+    "./beat": "./src/beat.ts",
+    "./twists": "./src/twists.ts",
+    "./beside": "./src/beside.ts",
+    "./look.css": "./src/look.css"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/rajdhani": "5.3.1",
+    "@fontsource/share-tech-mono": "5.3.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

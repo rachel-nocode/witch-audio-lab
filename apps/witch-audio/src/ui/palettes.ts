@@ -1,0 +1,71 @@
+// Colour sets. Each one colours the screens, the pictures and the eight parts.
+import type { Genre, TrackId } from "../types.ts";
+
+export type Rgb = readonly [number, number, number];
+
+export interface Palette {
+  id: string;
+  name: string;
+  /** Genres it suits when the song may choose. */
+  for: Genre[];
+  ground: string;
+  ink: string;
+  /** Three steps of the cool colour, dark to light. */
+  deep: string;
+  main: string;
+  light: string;
+  dim: string;
+  grey: string;
+  /** The alarm colour: play button, kick, anything switched on. */
+  hot: string;
+  warm: string;
+}
+
+const make = (id: string, name: string, genres: string, colors: string): Palette => {
+  const [ground, ink, deep, main, light, dim, grey, hot, warm] = colors.split(" ").map((c) => `#${c}`);
+  return { id, name, for: genres.split(" ") as Genre[], ground, ink, deep, main, light, dim, grey, hot, warm };
+};
+
+//                                        ground ink    deep   main   light  dim    grey   hot    warm
+export const PALETTES: Palette[] = [
+  make("ember", "Ember", "techno", "101111 f2f2f0 0a5a72 088aae 4cc9ee 3b3c3c 8e9090 ff4208 f3e3a6"),
+  make("halogen", "Halogen", "techno", "12100d f7f0e2 6b4a12 b77d18 ffc247 3f3a32 978d7c ff5a1f bfe0e2"),
+  make("reactor", "Reactor", "techno", "0c110f eef6ee 0d5a3c 12935c 5be39a 34403a 869389 ff4d3d e9ef9a"),
+  make("furnace", "Furnace", "techno", "130d0d f8ecea 6d1420 b3202c ff6a5c 40302f 998582 ff3b1a ffd1a1"),
+  make("orchid", "Orchid", "house", "120e14 f6eff5 5b2a78 9a49bd d99bf4 3f3743 958a99 ff4d7a ffe08a"),
+  make("terrace", "Terrace", "house", "11110f f5f2e8 1c5b56 2f9a8c 7fe0cc 3d3c36 93907f ff5b34 ffd166"),
+  make("sorbet", "Sorbet", "house", "14100f fbf1ec 7a3446 c65a72 ff9fb0 433836 9d8e8a ff6a3a f9d98c"),
+  make("glacier", "Glacier", "ambient", "0d1114 eef5f8 23506b 4487a8 9ad8ef 353e45 86929a ff7a59 dfe8c8"),
+  make("moss", "Moss", "ambient", "0e110e eff3e8 32532f 5c8a4c abd986 373d34 8a917f f2703f e8dfa4"),
+  make("dusk", "Dusk", "ambient", "0f0f16 efeff8 34367a 5f63c0 a9adff 383949 8b8ca0 ff6b6b f5d5a8"),
+  make("cyanotype", "Cyanotype", "ambient techno", "0a1a33 eaf2ff 1f4f94 3f83d6 9cc8ff 26406b 7f9bc4 ffcf3f f4f7ff"),
+];
+
+export const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as unknown as Rgb;
+export const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as unknown as Rgb;
+export const css = (c: Rgb, alpha = 1) => `rgb(${c.map((x) => Math.round(x * 255)).join(" ")} / ${alpha})`;
+
+export function trackColors(p: Palette): Record<TrackId, Rgb> {
+  const [hot, warm, light, grey, main, ink, deep] = [p.hot, p.warm, p.light, p.grey, p.main, p.ink, p.deep].map(rgb);
+  return { kick: hot, clap: warm, hats: light, perc: mix(grey, ink, 0.25), bass: main, keys: ink, lead: mix(hot, warm, 0.52), air: mix(deep, light, 0.42) };
+}
+
+/** The song's own colours, the same every time it is opened. */
+export function paletteFor(genre: Genre, seed: number): Palette {
+  const fits = PALETTES.filter((p) => p.for.includes(genre));
+  return fits[seed % fits.length];
+}
+
+export const paletteById = (id: string) => PALETTES.find((p) => p.id === id);
+
+/** The colours as variables for a style sheet. */
+export const lookOf = (p: Palette): Record<string, string> => ({
+  ...Object.fromEntries((["ground", "ink", "deep", "main", "light", "dim", "grey", "hot", "warm"] as const).map((k) => [`--${k}`, p[k]])),
+  ...Object.fromEntries(Object.entries(trackColors(p)).map(([id, c]) => [`--${id}`, css(c)])),
+});
+
+/** Hands the colours to the style sheet. */
+export function dress(p: Palette) {
+  for (const [name, value] of Object.entries(lookOf(p))) document.documentElement.style.setProperty(name, value);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", p.ground);
+}

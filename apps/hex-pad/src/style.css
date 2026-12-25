@@ -1,0 +1,78 @@
+@import "@repo/suite/look.css";
+@import "@repo/home-link/home-link.css";
+
+:root { --soft: color-mix(in srgb, var(--dim) 45%, var(--ground)); --gap: 10px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--ground); }
+body {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font: 13px/1.35 var(--mono);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { min-height: 40px; padding: 0 8px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button[aria-pressed="true"] { --tick: var(--hot); color: var(--hot); }
+button:active { --fill: var(--dim); }
+button:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) { button:not(:disabled, [aria-pressed="true"]):hover { --tick: var(--light); } }
+:focus-visible { outline: 2px solid var(--warm); outline-offset: 1px; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top)) var(--gap) 0; }
+h1 { margin: 0; font: 700 24px/1 var(--numbers); }
+.home-link { --home-size: 38px; --home-line: var(--dim); --home-fg: var(--ink); --home-accent: var(--light); --home-radius: 0; --home-font: 13px/1 var(--mono); }
+.linked .top, .linked .alone { display: none; }
+
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(210px, 1fr) auto auto; gap: var(--gap); padding: 8px var(--gap) max(10px, env(safe-area-inset-bottom)); }
+
+/* On its own there is no song, so only the pads show what they do. */
+.alone { max-width: 34em; margin: 12px 0; font-size: 16px; line-height: 1.5; }
+.alone a { display: inline-block; margin-top: 10px; color: var(--hot); }
+:root:not(.linked) :is(.song, .tools) { display: none; }
+:root:not(.linked) main { grid-template-rows: auto auto; align-content: start; max-width: 620px; }
+
+.song { display: flex; flex-direction: column; min-height: 0; }
+.say { margin: 0 0 6px; color: var(--light); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lanes { flex: 1; min-height: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px; }
+.heads { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); }
+.heads button {
+  --tick: transparent;
+  min-height: 0; padding: 0 0 0 7px; text-align: left; color: var(--grey);
+  /* The bar at the edge goes up and down with the part. */
+  background: linear-gradient(var(--part) 0 0) 0 50% / 3px calc(12% + 70% * min(1, var(--level, 0) * 2.2)) no-repeat;
+}
+.heads button[aria-pressed="true"] { color: var(--part); }
+.heads button.none { opacity: 0.35; }
+.roll { position: relative; min-width: 0; }
+.roll canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.roll button { position: absolute; min-height: 0; padding: 0; pointer-events: none; --tick: transparent; --fill: transparent; }
+
+.pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pads button { position: relative; display: grid; grid-template: 1fr auto / minmax(0, 1fr) auto; height: 74px; padding: 7px 8px 6px; text-align: left; touch-action: none; }
+.pads canvas { grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; opacity: 0.85; }
+.pads b { padding-top: 5px; font: 700 14px/1 var(--numbers); white-space: nowrap; }
+.pads small { padding-top: 5px; font-size: 10px; color: var(--grey); white-space: nowrap; }
+.pads button.down { --fill: var(--hot); --tick: var(--hot); color: var(--ground); }
+.pads button.down small { color: inherit; }
+
+.tools { display: grid; gap: 6px; }
+.choice, .row { display: flex; gap: 5px; align-items: center; }
+.choice span { flex: 0 0 7.6em; color: var(--grey); font-size: 12px; }
+.choice button, .row button { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+.choice button { min-height: 36px; padding: 0 4px; }
+.row .hot { --fill: var(--hot); --tick: var(--hot); color: var(--ground); font-weight: 700; }
+
+/* Low windows, such as Safari on a phone. */
+@media (max-height: 640px) {
+  main { grid-template-rows: minmax(170px, 1fr) auto auto; gap: 7px; }
+  .pads button { height: 60px; }
+  .choice button { min-height: 32px; }
+}
+/* A phone on its side. The rest is a short scroll away. */
+@media (max-height: 420px) {
+  main { grid-template-rows: 176px auto auto; }
+  .heads button { font-size: 11px; }
+  .pads button { height: 44px; padding: 4px 8px; }
+}

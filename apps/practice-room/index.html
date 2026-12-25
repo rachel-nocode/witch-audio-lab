@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice Room</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home-link" href="/"><span>Home</span></a>
+  <p class="mark">Practice <b>Room</b></p>
+  <div class="top-actions">
+    <label class="btn primary small file ticks">Add a song<input id="fileIn" type="file" accept="audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac"></label>
+  </div>
+</header>
+
+<section class="with-song" aria-label="The open song">
+  <span class="label">Song plays</span>
+  <span class="line" id="songParts"></span>
+  <button class="btn" id="songClick" type="button" aria-pressed="false">click</button>
+  <span class="hint" id="songSay" role="status"></span>
+</section>
+
+<main class="room">
+  <section class="deck" aria-label="Player">
+    <div class="now">
+      <h1 id="songName">Practice Room</h1>
+      <p id="songInfo">Getting the room ready</p>
+    </div>
+
+    <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Position in song" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <canvas id="cv"></canvas>
+      <div class="busy" id="busy">
+        <p id="busyText">Getting the room ready</p>
+        <div class="meter"><i id="busyBar"></i></div>
+      </div>
+    </div>
+
+    <div class="readout">
+      <div class="clock"><span id="time">0:00</span> <small id="dur">/ 0:00</small></div>
+      <span class="loopinfo" id="loopInfo"></span>
+      <div class="leds" id="leds" aria-hidden="true"></div>
+    </div>
+
+    <div class="transport">
+      <button class="btn" id="startBtn" type="button" aria-label="Back to the start">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="4" width="3" height="14" fill="currentColor"/><path d="M19 4v14L8 11z" fill="currentColor"/></svg>
+      </button>
+      <button class="btn play" id="playBtn" type="button">Play</button>
+      <button class="btn ab" id="aBtn" type="button" aria-label="Loop starts here">A</button>
+      <button class="btn ab" id="bBtn" type="button" aria-label="Loop ends here">B</button>
+    </div>
+    <div class="row2">
+      <button class="btn small" id="clearLoop" type="button" disabled>Clear loop</button>
+      <button class="btn small toggle" id="countBtn" type="button" aria-pressed="false">Count-in: off</button>
+      <button class="btn small" id="keepBtn" type="button" aria-pressed="false">Keep the loop in the song</button>
+    </div>
+
+    <div class="mix" aria-label="Mix">
+      <div class="strip d">
+        <button class="pad drums" id="dPad" type="button" aria-pressed="true"><span class="name">Drums</span><span class="st" id="dSt">On</span></button>
+        <div class="vol"><input id="dVol" type="range" min="0" max="100" value="100" aria-label="Drums volume"></div>
+      </div>
+      <div class="strip m">
+        <button class="pad" id="mPad" type="button" aria-pressed="true"><span class="name">Music</span><span class="st" id="mSt">On</span></button>
+        <div class="vol"><input id="mVol" type="range" min="0" max="100" value="100" aria-label="Music volume"></div>
+      </div>
+      <div class="strip c">
+        <button class="pad" id="cPad" type="button" aria-pressed="true"><span class="name">Click</span><span class="st" id="cSt">On</span></button>
+        <div class="vol"><input id="cVol" type="range" min="0" max="100" value="70" aria-label="Click volume"></div>
+      </div>
+    </div>
+
+    <div class="card" aria-label="Speed">
+      <p class="label">Speed</p>
+      <div class="speedrow">
+        <button class="btn" id="slower" type="button" aria-label="5 percent slower">&minus;</button>
+        <div class="big"><strong id="speedVal">100%</strong><span id="speedBpm">same pitch at any speed</span></div>
+        <button class="btn" id="faster" type="button" aria-label="5 percent faster">+</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <button class="btn small" id="matchBtn" type="button" aria-pressed="true">Match the song</button>
+    </div>
+    <p class="hint keys"><kbd>Space</kbd> play &nbsp; <kbd>M</kbd> drums &nbsp; <kbd>C</kbd> click &nbsp; <kbd>[</kbd> <kbd>]</kbd> speed &nbsp; <kbd>A</kbd> <kbd>B</kbd> loop &nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> one bar</p>
+  </section>
+
+  <aside class="side">
+    <section class="card" aria-label="Click setup">
+      <p class="label">Click</p>
+      <div class="field">
+        <div class="line">
+          <input class="num" id="bpm" type="number" inputmode="decimal" min="30" max="300" step="0.01" value="120" aria-label="Song tempo in BPM">
+          <button class="btn small" id="half" type="button">&divide;2</button>
+          <button class="btn small" id="dbl" type="button">&times;2</button>
+          <button class="btn small" id="tap" type="button">Tap</button>
+        </div>
+        <p class="hint" id="bpmHint">Song tempo. The click slows down with the song.</p>
+      </div>
+      <div class="field">
+        <div class="line">
+          <button class="btn small" id="earlier" type="button">Click earlier</button>
+          <button class="btn small" id="later" type="button">Click later</button>
+        </div>
+        <div class="line">
+          <button class="btn small" id="beat1" type="button">Move beat 1</button>
+          <button class="btn small" id="halfBeat" type="button">Shift half a beat</button>
+          <select id="bpb" aria-label="Beats in a bar">
+            <option value="2">2 beats</option><option value="3">3 beats</option><option value="4" selected>4 beats</option>
+            <option value="5">5 beats</option><option value="6">6 beats</option><option value="7">7 beats</option>
+          </select>
+        </div>
+        <p class="hint">The high click is beat 1. Loops snap to whole bars.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Drum stem">
+      <p class="label">Drum stem</p>
+      <p class="hint" id="stemInfo">Practice Room pulls the drums out on this device. That turns them way down, but a soft kick can stay behind.</p>
+      <div class="line">
+        <label class="btn small file ticks" id="stemLabel">Use my own drum stem<input id="stemIn" type="file" accept="audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac"></label>
+      </div>
+      <p class="hint">For a clean cut, bounce the drum stem from Logic with the same start point as the song.</p>
+    </section>
+
+    <section class="card" aria-label="Saved songs">
+      <p class="label">Saved songs</p>
+      <ul class="songs" id="songs"></ul>
+      <p class="hint" id="storeInfo">Looking for your saved songs.</p>
+    </section>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </aside>
+</main>
+
+<script src="%BASE_URL%dsp.js"></script>
+<script src="%BASE_URL%engine.js"></script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

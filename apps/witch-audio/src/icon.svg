@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs><radialGradient id="glow"><stop offset=".25" stop-color="#ff4a0a" stop-opacity=".75"/><stop offset="1" stop-color="#ff4a0a" stop-opacity="0"/></radialGradient></defs>
+  <path fill="#101111" d="M0 0h180v180H0z"/>
+  <circle cx="90" cy="90" r="78" fill="url(#glow)"/>
+  <path fill="#ff4a0a" d="M90 58l28 16v32l-28 16-28-16V74z"/>
+  <path fill="none" stroke="#f4f6f5" stroke-width="9" d="M36 62V36h26M118 36h26v26M144 118v26h-26M62 144H36v-26"/>
+</svg>

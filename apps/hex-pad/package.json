@@ -1,0 +1,20 @@
+{
+  "name": "hex-pad",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite --port 3005 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 3005 --strictPort",
+    "check-types": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@repo/home-link": "workspace:*",
+    "@repo/suite": "workspace:*",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

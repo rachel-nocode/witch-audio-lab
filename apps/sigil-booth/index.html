@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101111">
+<title>Sigil Booth</title>
+<meta name="description" content="A two-deck DJ booth in the browser.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="booth" id="booth">
+  <header class="top">
+    <a class="home-link" href="/"><span>Home</span></a>
+    <div class="brand">
+      <h1 class="mark">SIGIL<b>·</b>BOOTH</h1>
+    </div>
+    <div class="chips">
+      <span class="chip" id="audioChip"><i></i><span>audio asleep · tap to wake</span></span>
+      <span class="chip" title="Headphone cue comes in phase 3"><i class="on"></i><span>out: master</span></span>
+    </div>
+  </header>
+
+  <section class="with-song" id="withSong" aria-label="The open song">
+    <span class="k">Song plays</span>
+    <span class="song-parts" id="songParts"></span>
+    <span class="say" id="songSay" role="status"></span>
+  </section>
+
+  <section class="waves" id="waves" aria-label="Zoomed waveforms">
+    <div class="wave-row" data-deck="A"><span class="wave-tag">A</span><canvas class="zoom" aria-label="Deck A zoomed waveform"></canvas></div>
+    <div class="wave-row" data-deck="B"><span class="wave-tag">B</span><canvas class="zoom" aria-label="Deck B zoomed waveform"></canvas></div>
+    <div class="zoom-ctl" role="group" aria-label="Waveform zoom">
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitter" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the waveforms" tabindex="0"><i></i></div>
+
+  <main class="floor">
+    <section class="deck card" data-deck="A" id="deckA"></section>
+    <section class="crate card" id="crate">
+      <header class="card-h"><span class="num">02</span><span>CRATE</span><span class="count" id="crateCount">0 tracks</span></header>
+      <ul class="crate-list" id="crateList"></ul>
+      <div class="crate-empty" id="crateEmpty">
+        <p>Drop audio files anywhere, or</p>
+        <button type="button" class="btn" id="crateAdd">Add files</button>
+        <p class="fine">WAV · MP3 · AAC/M4A. Files stay on this device. Nothing is uploaded.</p>
+      </div>
+      <input type="file" id="crateFile" accept="audio/*,.mp3,.wav,.m4a,.aac" multiple hidden>
+    </section>
+    <section class="deck card" data-deck="B" id="deckB"></section>
+  </main>
+
+  <footer class="keys">
+    <span>Deck A <kbd>Q</kbd> play · <kbd>A</kbd> cue</span>
+    <span>Deck B <kbd>P</kbd> play · <kbd>L</kbd> cue</span>
+    <span>FX A <kbd>1</kbd>–<kbd>4</kbd> · B <kbd>7</kbd>–<kbd>0</kbd> · tap to latch, hold for a hit</span>
+    <span>Hold cue on the cue point to preview</span>
+    <span>Scroll on a waveform to zoom</span>
+  </footer>
+</div>
+
+<template id="deckTpl">
+  <header class="card-h"><span class="num" data-el="num"></span><span data-el="label"></span><span class="state" data-el="state">empty</span></header>
+  <div class="title" data-el="title">Drop a track here</div>
+  <div class="bpm-row">
+    <label class="k" data-el="bpmLabel">BPM</label>
+    <input class="bpm" data-el="bpm" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Tempo in BPM. Type to correct it.">
+    <button type="button" class="mini" data-el="half" aria-label="Halve BPM">½</button>
+    <button type="button" class="mini" data-el="double" aria-label="Double BPM">×2</button>
+    <span class="detected" data-el="detected"></span>
+  </div>
+  <canvas class="overview" data-el="overview"></canvas>
+  <div class="mid">
+    <div class="jog-wrap"><canvas class="jog" data-el="jog"></canvas></div>
+    <div class="times">
+      <div><span class="k">ELAPSED</span><span class="v" data-el="elapsed">0:00.0</span></div>
+      <div><span class="k">REMAIN</span><span class="v" data-el="remain">-0:00.0</span></div>
+      <div><span class="k">LENGTH</span><span class="v small" data-el="length">0:00</span></div>
+    </div>
+  </div>
+  <div class="transport">
+    <button type="button" class="t-cue" data-el="cue">CUE</button>
+    <button type="button" class="t-play" data-el="play" aria-pressed="false">▶ PLAY</button>
+    <button type="button" class="t-load" data-el="load">LOAD</button>
+  </div>
+  <div class="to-song">
+    <button type="button" data-el="sync" aria-pressed="true">Sync</button>
+    <span class="k">Keep in the song</span>
+    <button type="button" data-keep="1" aria-pressed="false">1 bar</button>
+    <button type="button" data-keep="2" aria-pressed="false">2 bars</button>
+  </div>
+  <div class="fx" role="group" aria-label="Effects">
+    <div class="fx-pads">
+      <button type="button" class="pad" data-fx="echo" aria-pressed="false"><i>◌◌</i><span>ECHO</span><kbd data-el="k1"></kbd></button>
+      <button type="button" class="pad" data-fx="wash" aria-pressed="false"><i>≋</i><span>WASH</span><kbd data-el="k2"></kbd></button>
+      <button type="button" class="pad" data-fx="flange" aria-pressed="false"><i>∿</i><span>FLANGE</span><kbd data-el="k3"></kbd></button>
+      <button type="button" class="pad" data-fx="crush" aria-pressed="false"><i>▦</i><span>CRUSH</span><kbd data-el="k4"></kbd></button>
+    </div>
+    <label class="fx-amt"><span class="k">FX</span><input type="range" min="0" max="100" value="70" data-el="fxAmount" aria-label="Effect amount"></label>
+  </div>
+  <input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac" hidden data-el="file">
+  <div class="drop-hint" data-el="dropHint"></div>
+</template>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
