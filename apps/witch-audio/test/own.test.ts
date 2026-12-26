@@ -60,6 +60,7 @@ test("a melody from a plugin joins the song as an instrument, follows its key, a
   assert.ok(!ringsOut(`own_${SYNTH}`, VOICES[ownVoice("bass", SYNTH)].fx));
   assert.ok(needsOf(await load(one), 0).some((n) => n.kind === "own" && n.id === SYNTH));
   assert.deepEqual(withGifts(one, [{ ...tune, notes: [] }]).tracks.bass.layers, song.tracks.bass.layers);
+  assert.match(trackCode(withGifts(song, [{ ...tune, slide: -3 }]), "bass"), /own_.*penv\(-3\)/s);
   // It can have the part to itself, and gives it back.
   const alone = withGifts(one, [{ ...tune, alone: true, echo: 0.3 }]);
   assert.equal(alone.tracks.bass.layers.filter((l) => l.on).length, 1);

@@ -1,9 +1,10 @@
 // Inside witch.audio: Veritas-8 plays a line of its own in the open song. The line loops on the
 // song's clock, in its key, and can follow its chords. "In song" leaves it there for good.
+import { chordAt } from '@repo/suite/chords';
 import { TUNED, stepsIn } from '@repo/suite/link';
 import { keepSound } from '@repo/suite/sounds';
 import { midiOf, stepOf } from '@repo/suite/scale';
-import { OCTAVE, chordAt, homeOf, newLine, shiftAt, toMidi, unroll } from './line.js';
+import { OCTAVE, homeOf, newLine, shiftAt, toMidi, unroll } from './line.js';
 
 const $ = s => document.querySelector(s);
 const ROWS = 8, STORE = 'veritas-8/songs', KEEP = 40;
@@ -420,7 +421,7 @@ export function joinSong(link, synth) {
       if (!head.hidden) head.style.left = `${(step - page * 16) * 6.25}%`;
       for (const { n, el } of marks) el.classList.toggle('now', step >= n.s && step < n.s + n.d);
       // The keys that fit the chord of this moment.
-      const chord = chordAt(song, at === null ? 0 : at / 16), fits = (chord?.notes || []).map(n => n % 12).join();
+      const chord = chordAt(song.chords, at === null ? 0 : at / 16), fits = (chord?.notes || []).map(n => n % 12).join();
       if (lit === `${fits}/${keys.size}`) return;
       lit = `${fits}/${keys.size}`;
       const list = fits.split(',').map(Number);

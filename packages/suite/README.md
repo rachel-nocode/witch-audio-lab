@@ -6,6 +6,8 @@ What makes the DAW witch.audio (`apps/witch-audio`) and the plugins one instrume
 - `sounds.ts` is a store of recorded sounds that all apps of the site share.
 - `look.css` is the look: colors, fonts and corner ticks. A plugin imports it, and puts `link.look` on its root element when it is inside the DAW.
 - `scale.ts` turns scale steps into MIDI notes and back.
+- `chords.ts` tells which chord sounds where, and which notes belong to it.
+- `canvas.ts` prepares a canvas for a sharp screen.
 - `beat.ts` and `beside.ts` are for plugins that play finished tracks: they follow the tempo and the beat of the song, let parts of it step aside, and keep a loop in it.
 - `twists.ts` lists the timed changes that a song can make to its parts. `link.twists` reads and writes them, and plays them by hand.
 - `set.ts` is the brain of the live set: which song comes next, and how one song turns into another.

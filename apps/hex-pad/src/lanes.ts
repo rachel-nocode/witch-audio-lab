@@ -1,12 +1,13 @@
 // The phrase of the song: one lane per part, with where the part plays and the twists on it.
 // Tap or drag in a lane to paint one, drag one to move it, tap it to take it out.
+import { fresh } from "@repo/suite/canvas";
 import { PARTS } from "@repo/suite/link";
 import type { Part } from "@repo/suite/link";
 import { TWISTS, addTwist } from "@repo/suite/twists";
 import type { Played, Twist } from "@repo/suite/twists";
 import { at, moved, painted } from "./phrase.ts";
 import type { Brush } from "./phrase.ts";
-import { drawShape, fresh } from "./shape.ts";
+import { drawShape } from "./shape.ts";
 
 export interface Scene {
   steps: number;

@@ -6,13 +6,14 @@ import { Dice, anySeed } from "./dice.ts";
 import { isOwn, ownVoice } from "./own.ts";
 import { makeLayer } from "./parts.ts";
 
-/** The room and the echo that a plugin asks for, as Strudel settings. */
-const sends = ({ room = 0, echo = 0, echoTime = 3 }: Tune): Layer["fx"] => ({
+/** The slide, the room and the echo that a plugin asks for, as Strudel settings. */
+const settings = ({ room = 0, echo = 0, echoTime = 3, slide = 0 }: Tune): Layer["fx"] => ({
+  ...(slide ? { penv: slide, pdecay: 0.16 } : {}),
   ...(room > 0.01 ? { room, roomsize: 4 } : {}),
   ...(echo > 0.01 ? { delay: echo, delaysync: `${echoTime}/16` } : {}),
 });
 
-const played = (g: Gift): Partial<Layer> => ("hits" in g ? { steps: g.steps, hits: g.hits } : { steps: g.steps, notes: g.notes, oct: g.oct, fx: sends(g) });
+const played = (g: Gift): Partial<Layer> => ("hits" in g ? { steps: g.steps, hits: g.hits } : { steps: g.steps, notes: g.notes, oct: g.oct, fx: settings(g) });
 
 /** Patterns from a plugin take the place of earlier ones in the same part, and lie on top of everything else there. The very same song comes back when nothing changes. */
 export function withGifts(song: Song, gifts: Gift[]): Song {

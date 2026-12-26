@@ -79,6 +79,18 @@ export const TOOLS: Tool[] = [
     joins: true,
   },
   {
+    id: "ghost-choir",
+    name: "Ghost Choir",
+    category: "synth",
+    status: "Prototype",
+    engine: "Formant voices that know the chords",
+    blurb:
+      "Slide your fingers and a choir of ghosts sings. The voices move along with the chords of your song, and what you sing stays in it.",
+    soundsLike: ["Choir", "Oohs and aahs", "Pads"],
+    href: "/ghost-choir",
+    joins: true,
+  },
+  {
     id: "hex-pad",
     name: "Hex Pad",
     category: "fx",

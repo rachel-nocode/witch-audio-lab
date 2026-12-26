@@ -1,9 +1,10 @@
 // The eight pads. Hold one to twist the picked parts right now. Slide sideways on it for another size.
+import { fresh } from "@repo/suite/canvas";
 import { TWISTS, TWIST_FX } from "@repo/suite/twists";
 import type { TwistFx } from "@repo/suite/twists";
 import { sizeName } from "./phrase.ts";
 import type { Brush } from "./phrase.ts";
-import { drawShape, fresh } from "./shape.ts";
+import { drawShape } from "./shape.ts";
 
 const SIZES_KEY = "hex-pad:sizes";
 /** How far a finger slides for the next size, in pixels. */

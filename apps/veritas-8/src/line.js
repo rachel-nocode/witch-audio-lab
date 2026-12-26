@@ -1,26 +1,20 @@
 // The line that Veritas-8 plays in a song: where its notes lie, and how it follows the chords.
+import { chordAt, loopBars } from '@repo/suite/chords';
 import { midiOf, stepOf } from '@repo/suite/scale';
 
 /** The octave each part of a song is at home in. */
 export const OCTAVE = { bass: 2, keys: 3, lead: 4, air: 4 };
 const pick = list => list[Math.floor(Math.random() * list.length)];
-const chordBars = song => song.chords.reduce((n, c) => n + c.bars, 0) || 1;
 
-/** The chord at a place in the song, counted in bars. */
-export function chordAt(song, bar) {
-  const total = chordBars(song);
-  let at = ((bar % total) + total) % total;
-  return song.chords.find(c => (at -= c.bars) < 0) || song.chords[0];
-}
 /** How many scale steps a chord lies above or below the key note, whichever is closer. */
 export function shiftAt(song, bar) {
-  const chord = chordAt(song, bar);
+  const chord = chordAt(song.chords, bar);
   return chord ? stepOf({ steps: song.steps, root: 0, oct: -1 }, ((chord.bass - song.root + 18) % 12) - 6).p : 0;
 }
 /** The whole pattern as it is heard. A line that follows the chords is written out until both begin again together. */
 export function unroll(line, song) {
   if (!line.follow) return { steps: line.bars * 16, notes: line.notes };
-  const total = chordBars(song);
+  const total = loopBars(song.chords);
   let bars = line.bars;
   while (bars % total && bars < 16) bars += line.bars;
   const notes = [];

@@ -9,6 +9,8 @@
     "./sounds": "./src/sounds.ts",
     "./scale": "./src/scale.ts",
     "./set": "./src/set.ts",
+    "./chords": "./src/chords.ts",
+    "./canvas": "./src/canvas.ts",
     "./beat": "./src/beat.ts",
     "./twists": "./src/twists.ts",
     "./beside": "./src/beside.ts",

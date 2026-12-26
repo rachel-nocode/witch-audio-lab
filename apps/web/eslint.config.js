@@ -9,6 +9,7 @@ export default [
       "public/found/**",
       "public/veritas-8/**",
       "public/hex-pad/**",
+      "public/ghost-choir/**",
       "public/sigil-booth/**",
       "public/witch-audio/**",
     ],

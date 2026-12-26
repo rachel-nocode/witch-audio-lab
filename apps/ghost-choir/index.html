@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101111">
+<title>Ghost Choir</title>
+<meta name="description" content="Slide your fingers and a choir of ghosts sings along with the chords of your song.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="home-link" href="/"><span>Home</span></a>
+  <h1>Ghost Choir</h1>
+  <a class="join" href="/?plugin=ghost-choir">Sing in your song</a>
+  <button type="button" id="play">Play</button>
+</header>
+<main>
+  <p class="say" id="say" role="status"></p>
+  <canvas id="stage" role="img" aria-label="The stage. Up is higher, left to right goes from oo over ah to ee. The keys 1 to 9 sing, the arrow keys change the mouth."></canvas>
+  <canvas id="strip" role="img" aria-label="The phrase that goes round"></canvas>
+  <section class="tools">
+    <div class="row">
+      <button type="button" class="hot" id="make">Sing for me</button>
+      <button type="button" id="record">Record</button>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <div class="choice" id="choir" role="group" aria-label="Choir"><span>Choir</span></div>
+    <div class="choice" id="place" role="group" aria-label="Room"><span>Room</span></div>
+    <div class="pair">
+      <div class="choice" id="count" role="group" aria-label="Voices per finger"><span>Voices</span></div>
+      <div class="choice" id="notes" role="group" aria-label="Notes you can sing"><span>Notes</span></div>
+    </div>
+    <div class="choice song" id="part" role="group" aria-label="Part of the song"><span>Sings in</span></div>
+    <button type="button" class="song" id="alone">Only choir</button>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

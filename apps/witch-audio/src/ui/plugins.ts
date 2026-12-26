@@ -14,6 +14,7 @@ interface Plugin {
 const PLUGINS: Record<string, Plugin> = {
   found: { name: "found fs-1", about: "Record the street and play it as drums" },
   "veritas-8": { name: "Veritas-8", about: "Play and write lines on an eight-voice synth" },
+  "ghost-choir": { name: "Ghost Choir", about: "Slide your fingers to sing with the chords of your song" },
   "hex-pad": { name: "Hex Pad", about: "Stutters, reverses and echoes for the parts of your song" },
   "practice-room": { name: "Practice Room", about: "Drums or music of any track, at the song's tempo" },
 };

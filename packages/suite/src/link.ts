@@ -84,6 +84,8 @@ export interface Tune extends Given {
   room?: number;
   echo?: number;
   echoTime?: number;
+  /** Every note begins this many semitones away and slides to its place. */
+  slide?: number;
 }
 
 /** A pattern that moves into the song and stays there when the plugin is closed. */

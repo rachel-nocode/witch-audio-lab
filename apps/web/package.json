@@ -14,6 +14,7 @@
   "dependencies": {
     "@repo/ui": "workspace:*",
     "found": "workspace:*",
+    "ghost-choir": "workspace:*",
     "hex-pad": "workspace:*",
     "next": "16.3.8",
     "practice-room": "workspace:*",
