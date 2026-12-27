@@ -3,7 +3,7 @@
 // performance effects run in this one processor, so a phone has a single, predictable load
 // and a bounced song sounds exactly like the live one.
 import { METER, STEMS } from "./console-types.ts";
-import type { Cue, DeskIn, DeskOptions, DeskOut, PerfFx } from "./console-types.ts";
+import type { Act, Cue, DeskIn, DeskOptions, DeskOut, Lane, PerfFx } from "./console-types.ts";
 import { BLOCK, DjFilter, ECHO_MAX, Echo, Hand, SR, TINY, clamp, fade, onePole, soft, weigh } from "./hand.ts";
 import type { Held } from "./hand.ts";
 import { Tank } from "./tank.ts";
@@ -172,6 +172,14 @@ class Desk extends AudioWorkletProcessor {
   private readonly musicL = new Float32Array(BLOCK);
   private readonly musicR = new Float32Array(BLOCK);
   private lean: number[] | null = null;
+  /** What is played right now by hand: on a picture, on the FX pads, on the filter pad. */
+  private touched = false;
+  private pressed: PerfFx | null = null;
+  private filtered = false;
+  /** What recorded hands do, and which act runs on each lane. A real hand takes its lane over. */
+  private acts: Act[] = [];
+  private readonly running: Record<Lane, Act | "hand" | null> = { picture: null, fx: null, filter: null };
+  private actLean: number[] | null = null;
   private gridAt = 0;
   private gridLen = SR / 8;
 
@@ -262,14 +270,16 @@ class Desk extends AudioWorkletProcessor {
         }
         break;
       case "xy":
-        this.perfFilter.target = m.x;
-        this.perfFilter.coeff = 0.12;
-        this.xyDrive = m.y;
+        this.filtered = m.held;
+        this.setFilter(m.x, m.y);
         break;
       case "perf":
+        if (m.on) this.pressed = m.fx;
+        else if (this.pressed === m.fx) this.pressed = null;
         this.startPerf(m.fx, m.on, m.frames);
         break;
       case "touch":
+        this.touched = m.fx !== null;
         this.touch.set(m.fx, m.a, m.b, m.notes);
         break;
       case "lean":
@@ -278,6 +288,9 @@ class Desk extends AudioWorkletProcessor {
       case "cues":
         this.cues = m.list;
         for (const { i } of m.list) this.listen(i);
+        break;
+      case "acts":
+        this.acts = m.list;
         break;
       case "hold": {
         const was = this.live[m.i];
@@ -307,7 +320,10 @@ class Desk extends AudioWorkletProcessor {
         this.stems.forEach((s) => s.hand?.clear());
         this.hand.clear();
         this.touch.clear();
-        this.lean = null;
+        this.lean = this.actLean = this.pressed = null;
+        this.touched = false;
+        this.acts = [];
+        this.running.picture = this.running.fx = null;
         this.ducks.length = 0;
         this.timed.length = 0;
         this.cues = [];
@@ -333,6 +349,40 @@ class Desk extends AudioWorkletProcessor {
     else if (hand.held?.fx === fx) hand.held.off = true;
   }
 
+  private setFilter(x: number, y: number) {
+    this.perfFilter.target = x;
+    this.perfFilter.coeff = 0.12;
+    this.xyDrive = y;
+  }
+
+  /** The act of a lane that counts now, or "hand" while a real one plays there. True when that has just changed. */
+  private turn(lane: Lane, hand: boolean, now: number): boolean {
+    // Early by up to one block, like all messages.
+    const next = hand ? "hand" : this.acts.findLast((act) => act.lane === lane && Math.round(act.from * SR) <= now + BLOCK) ?? null;
+    if (next === this.running[lane]) return false;
+    this.running[lane] = next;
+    return true;
+  }
+
+  /** Lets recorded hands play. */
+  private replay(now: number) {
+    const { running } = this, was = running.fx;
+    if (this.turn("picture", this.touched || this.lean !== null, now)) {
+      const act = running.picture, play = act !== "hand" && act?.lane === "picture" ? act.does : null, touch = play?.touch;
+      if (act !== "hand" || !this.touched) this.touch.set(touch?.fx ?? null, touch?.a, touch?.b, touch?.notes);
+      this.actLean = play?.lean ?? null;
+    }
+    if (this.turn("fx", this.pressed !== null, now) && running.fx !== "hand") {
+      const held = (act: typeof was) => (act !== "hand" && act?.lane === "fx" ? act.does : null), next = held(running.fx);
+      if (next && next.id !== held(was)?.id) this.hand.start(next.fx, next.size * this.gridLen);
+      else if (!next && this.hand.held) this.hand.held.off = true;
+    }
+    if (this.turn("filter", this.filtered, now) && running.filter !== "hand") {
+      const act = running.filter;
+      this.setFilter(...((act?.lane === "filter" && act.does) || ([0.5, 0] as const)));
+    }
+  }
+
   /** Starts and ends the effects of a part. */
   private follow(s: Stem, i: number, now: number) {
     // A message comes up to one block early, and so do these. Then the first beat is in them.
@@ -356,6 +406,8 @@ class Desk extends AudioWorkletProcessor {
       if (this.timed[i].frame > now + BLOCK) i++;
       else this.apply(this.timed.splice(i, 1)[0].msg);
     }
+    this.replay(now);
+    const lean = this.lean ?? this.actLean;
     for (let i = this.ducks.length - 1; i >= 0; i--) {
       const d = this.ducks[i];
       if (d.frame > now + BLOCK) continue;
@@ -385,7 +437,7 @@ class Desk extends AudioWorkletProcessor {
       s.spread();
 
       const g0 = s.gain;
-      const g1 = g0 + ((s.on ? s.gainTo * (this.lean?.[i] ?? 1) : 0) - g0) * 0.3;
+      const g1 = g0 + ((s.on ? s.gainTo * (lean?.[i] ?? 1) : 0) - g0) * 0.3;
       s.gain = Math.abs(g1) < 1e-5 ? 0 : g1;
       if (this.auto) {
         const energy = weigh(l, r, s.ear);
@@ -599,7 +651,7 @@ class Desk extends AudioWorkletProcessor {
   private level() {
     const { sum, mean } = this, n = (this.sumN += BLOCK);
     // What a hand does on the pads is meant to stand out, so the level rests until it lets go.
-    const jam = this.hand.held !== null || this.live.some((c) => c) || this.perfFilter.target !== 0.5 || this.touch.held || this.lean !== null;
+    const jam = this.hand.held !== null || this.live.some((c) => c) || this.perfFilter.target !== 0.5 || this.touch.held || (this.lean ?? this.actLean) !== null;
     if (n < SR * 0.4 && !jam) return;
     // Silence says nothing about how loud the music is.
     const told = !jam && sum.out / n > 7e-5, pace = mean.out ? 0.12 : 1;

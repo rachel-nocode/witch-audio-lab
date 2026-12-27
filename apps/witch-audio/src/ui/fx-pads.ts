@@ -1,5 +1,6 @@
 // Effects that last as long as a finger holds them. The Jam and Set screens share them.
 import type { PerfFx } from "../engine/console-types.ts";
+import { hands } from "../app/hands.ts";
 import { engine } from "../engine/engine.ts";
 import { drag, h } from "./dom.ts";
 
@@ -15,11 +16,19 @@ const PADS: [PerfFx, string, string, number][] = [
   ["wash", "Wash", "Drowns everything in the hall", 4],
 ];
 
+/** What a pad is called. */
+export const fxName = (fx: PerfFx, size: number) => PADS.find(([id, , , length]) => id === fx && length === size)?.[1] ?? fx;
+
 /** The pads with these names, or all of them. */
 export function fxPads(...only: string[]): HTMLElement {
   return h("div", { class: "pads" }, ...PADS.filter(([, label]) => !only.length || only.includes(label)).map(([fx, label, about, length]) => {
     const el = h("button", { type: "button", title: about }, label);
-    const set = (on: boolean) => { el.classList.toggle("down", on); engine.perf(fx, on, length); };
+    const tool = { fx, size: length }, set = (on: boolean) => {
+      el.classList.toggle("down", on);
+      engine.perf(fx, on, length);
+      if (on) hands.play(tool);
+      else hands.letGo(tool);
+    };
     drag(el, { start: () => set(true), end: () => set(false) });
     el.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); set(true); } });
     el.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") set(false); });

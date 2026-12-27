@@ -1,5 +1,7 @@
 // The song model. Everything on screen edits this, and it compiles to Strudel code.
 import type { Twists } from "@repo/suite/twists";
+import type { PerfFx } from "./engine/console-types.ts";
+import type { PadId } from "./pictures/pads.ts";
 
 export const TRACKS = ["kick", "clap", "hats", "perc", "bass", "keys", "lead", "air"] as const;
 export type TrackId = (typeof TRACKS)[number];
@@ -94,6 +96,20 @@ export type SectionKind = "intro" | "groove" | "lift" | "break" | "build" | "dro
 /** How a section hands over to the next one. */
 export type Ending = "none" | "fill" | "roll" | "cut" | "swell";
 
+/** What a hand can play on: a picture, one of the FX pads with its length in sixteenths, or the filter pad. */
+export type Tool = { picture: PadId } | { fx: PerfFx; size: number } | { filter: true };
+
+/** Something that was played on a pad while the song ran. Times are in sixteenths from the start of the section. */
+export interface Move {
+  /** The same for all pieces of a move that went on into other sections. */
+  id: string;
+  tool: Tool;
+  from: number;
+  to: number;
+  /** Where the finger was: time, x and y, one point after the other. */
+  path: number[];
+}
+
 export interface Section {
   id: string;
   kind: SectionKind;
@@ -103,6 +119,8 @@ export interface Section {
   /** Filter movement over the section: -1 closes, 1 opens. */
   rise: number;
   end: Ending;
+  /** What was played on the pads here, the latest last. */
+  moves?: Move[];
 }
 
 export type Quality = "tri" | "7" | "9" | "11" | "sus2" | "sus4" | "add9" | "5" | "6" | "m7" | "m9" | "m11" | "maj9";

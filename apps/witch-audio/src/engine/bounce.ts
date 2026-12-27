@@ -1,10 +1,11 @@
 // Renders a song to audio faster than real time, through the same conductor and the same desk.
 import * as dough from "superdough";
+import { withoutMoves } from "../brain/moves.ts";
 import type { Place } from "../brain/performer.ts";
 import { loadAll, setBankRate } from "../sound/bank.ts";
 import { TRACKS, songBars, trackIndex } from "../types.ts";
 import type { Song, TrackId } from "../types.ts";
-import { cuesOf, follow, load, needsIn, needsOf, placeAt, planBar } from "./conductor.ts";
+import { actsOf, cuesOf, follow, heardIn, load, needsIn, needsOf, placeAt, planBar } from "./conductor.ts";
 import type { Loaded, Playing } from "./conductor.ts";
 import { METER, STEMS } from "./console-types.ts";
 import { Desk } from "./desk.ts";
@@ -83,12 +84,17 @@ async function render(loaded: Loaded, o: Required<Pick<BounceOptions, "tail" | "
         desk.later(start, { type: "filter", i: trackIndex(id), value: plan.filters[id], glide: bar ? barSeconds * 0.3 : 0.01 });
       }
       desk.later(start, { type: "cues", list: cuesOf(plan, start, barSeconds) });
+      desk.later(start, { type: "acts", list: actsOf(plan, start, barSeconds) });
       desk.later(start, { type: "grid", from: start, frames: (o.sampleRate * barSeconds) / 16 });
       await loadAll(needsIn(plan.list.map((x) => x.ev)));
       for (const [id, part] of plan.over) letGo(id, start, { part });
-      await Promise.all(plan.list.map(({ track, ev }) => fire(track, ev, start + ev.at * barSeconds, barSeconds, 1 / barSeconds, (place as Place).cycle)));
+      const { cycle } = place;
+      await Promise.all(heardIn(plan, cycle, song.swing).map(({ track, ev }) => fire(track, ev, start + ev.at * barSeconds, barSeconds, 1 / barSeconds, cycle)));
       // Nothing holds on after the last bar. What follows is only the ringing out.
-      if (bar === bars - 1) for (const id of TRACKS) letGo(id, start + barSeconds);
+      if (bar === bars - 1) {
+        for (const id of TRACKS) letGo(id, start + barSeconds);
+        desk.later(start + barSeconds, { type: "acts", list: [] });
+      }
       was = plan.playing;
       place = follow(song, place, o.hold ?? false);
       await desk.synced();
@@ -121,8 +127,8 @@ async function render(loaded: Loaded, o: Required<Pick<BounceOptions, "tail" | "
 /** A section as one loop per part. Rooms and echoes ring over the seam, as they do when it plays on. */
 export async function bounceLoops(song: Song, section: number, options: Pick<BounceOptions, "progress" | "signal"> = {}) {
   const bars = Math.min(8, song.sections[section].bars), sampleRate = 44100, frames = Math.round((bars * 240 * sampleRate) / song.bpm);
-  // Fills and drops belong to the song, not to a loop.
-  const plain: Song = { ...song, drift: 0, twists: song.twists && { ...song.twists, change: 0 }, sections: song.sections.map((s, i) => (i === section ? { ...s, bars, end: "none" as const } : s)) };
+  // Fills, drops and what hands have played belong to the song, not to a loop.
+  const plain: Song = { ...withoutMoves(song), drift: 0, twists: song.twists && { ...song.twists, change: 0 }, sections: song.sections.map((s, i) => (i === section ? { ...s, bars, end: "none" as const } : s)) };
   // Parts leave before the master chain, so there is no level to find first.
   const audio = await bounce(plain, { section, bars: bars * 2, tail: 0.1, sampleRate, hold: true, stems: true, trim: 1, ...options });
   const from = Math.round(LEAD * sampleRate) + frames, seam = Math.round(sampleRate * 0.02);
@@ -158,9 +164,9 @@ export async function bounce(song: Song, options: BounceOptions = {}): Promise<A
     signal?.throwIfAborted();
     let { trim } = options;
     if (trim === undefined) {
-      // A quick listen where the most is heard sets the level for the whole song.
+      // A quick listen where the most is heard sets the level for the whole song. Hands never move it.
       const full = fullest(song);
-      const { loudness } = await render(loaded, { section: full, bars: Math.min(4, song.sections[full].bars), tail: 0.1, sampleRate, trim: 1, signal });
+      const { loudness } = await render({ ...loaded, song: withoutMoves(song) }, { section: full, bars: Math.min(4, song.sections[full].bars), tail: 0.1, sampleRate, trim: 1, signal });
       trim = loudness > -60 ? Math.max(0.3, Math.min(4, 10 ** ((AIM[song.genre] - loudness) / 20))) : 1;
     }
     const { audio } = await render(loaded, { tail: 4, sampleRate, ...options, trim });

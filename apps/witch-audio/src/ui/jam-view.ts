@@ -1,5 +1,6 @@
 // JAM: play the finished song like a DJ. Everything here springs back when you let go.
 import { app } from "../app/app.ts";
+import { hands } from "../app/hands.ts";
 import { firstPeak } from "../brain/form.ts";
 import { engine } from "../engine/engine.ts";
 import { fileName, offer } from "../save/files.ts";
@@ -9,6 +10,8 @@ import { button, clamp, drag, h } from "./dom.ts";
 import { onFrame } from "./frame.ts";
 import { fxPads } from "./fx-pads.ts";
 import { latch } from "./latch.ts";
+import { moveList, performButton, undoMove } from "./moves.ts";
+import type { Tool } from "../types.ts";
 import { css, rgb } from "./palettes.ts";
 import { repeatButton } from "./parts.ts";
 import { clock } from "./words.ts";
@@ -16,20 +19,21 @@ import { clock } from "./words.ts";
 export function jamView(): HTMLElement {
   const canvas = h("canvas");
   const pad = h("div", { class: "xy", role: "application", "aria-label": "Filter pad. Left closes the sound down, right thins it out, up adds bite." }, canvas, h("span", null, "low pass"), h("span", null, "high pass"));
+  const tool: Tool = { filter: true };
   let at: [number, number] = [0.5, 0], down = false;
-  const send = () => engine.xy(at[0], at[1]);
   const touch = (x: number, y: number) => {
     const k = clamp(x);
     // A little dead space in the middle makes it easy to find neutral.
     at = [Math.abs(k - 0.5) < 0.03 ? 0.5 : k, 1 - clamp(y)];
-    send();
+    engine.xy(...at, true);
+    hands.play(tool, ...at);
   };
   drag(pad, {
     start: (d) => { down = true; touch(d.x, d.y); },
     move: (d) => touch(d.x, d.y),
     end: () => { down = false; if (!latch.on) letGo(); },
   });
-  const letGo = () => { at = [0.5, 0]; send(); };
+  const letGo = () => { at = [0.5, 0]; engine.xy(...at, false); hands.letGo(tool); };
   latch.onFree(letGo);
   const keep = button("Hold", () => { latch.set(!latch.on); keep.setAttribute("aria-pressed", String(latch.on)); }, { on: false, title: "What you play on this pad or on the picture goes on after you let go" });
 
@@ -129,7 +133,7 @@ export function jamView(): HTMLElement {
     draw();
     if (recorder.on && ms - last > 500) { last = ms; label(); }
   });
-  return h("div", { class: "view jam" }, pad, fxPads(),
+  return h("div", { class: "view jam" }, h("div", { class: "row even" }, performButton(), undoMove()), pad, fxPads(),
     h("div", { class: "row even" }, jump("To the break", nextOf("break", "still")), jump("Build up", nextOf("build", "lift")), jump("To the drop", nextOf("drop"))),
-    h("div", { class: "row even" }, keep, repeatButton("Repeat")), h("div", { class: "row even" }, rec, save, discard));
+    h("div", { class: "row even" }, keep, repeatButton("Repeat")), h("div", { class: "row even" }, rec, save, discard), moveList());
 }

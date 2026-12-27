@@ -78,7 +78,7 @@ export function songView(): HTMLElement {
     picked = Math.min(picked, sections.length - 1);
     table.style.setProperty("--cols", String(sections.length));
     heads = sections.map((s, i) => {
-      const b = button("", () => { picked = i; draw(); }, { on: i === picked, "aria-label": `${sectionName(s.kind)}, ${s.bars} bars` });
+      const b = button("", () => { picked = i; draw(); }, { on: i === picked, "aria-label": `${sectionName(s.kind)}, ${s.bars} bars${s.moves ? ", with effects you played" : ""}`, "data-moves": !!s.moves });
       b.append(kindName(s.kind), h("small", null, String(s.bars)));
       return b;
     });

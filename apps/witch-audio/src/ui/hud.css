@@ -137,6 +137,12 @@
 .plays { place-self: end center; gap: calc(var(--u) * 18); margin-bottom: calc(var(--u) * 54); padding: calc(var(--u) * 5) calc(var(--u) * 12); background: var(--glass); }
 .bare .plays { margin-bottom: calc(var(--u) * 12); }
 
+/* With the panel folded away the performance goes on over the picture, so its buttons stand there. */
+.perform-bar { grid-area: 1 / 1; place-self: end center; display: none; gap: 6px; max-width: calc(100% - 12px); margin-bottom: calc(var(--u) * 80); }
+.performs.folded .perform-bar { display: flex; }
+.performs.folded .plays { margin-bottom: calc(var(--u) * 80 + 48px); }
+.perform-bar button { --fill: var(--glass); }
+
 .foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: calc(var(--u) * 12); min-width: 0; padding: 0 calc(var(--u) * 13) calc(var(--u) * 10); line-height: 1.3; }
 .foot p { display: grid; min-width: 0; white-space: nowrap; }
 .foot small { overflow: hidden; text-overflow: ellipsis; }

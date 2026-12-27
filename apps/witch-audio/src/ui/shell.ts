@@ -21,6 +21,7 @@ import { makeView } from "./make-view.ts";
 import { mixView } from "./mix-view.ts";
 import { setView } from "./set-view.ts";
 import { songView } from "./song-view.ts";
+import { performBar } from "./moves.ts";
 import { playPad } from "./play-pad.ts";
 import { pluginButton } from "./plugins.ts";
 import { TRACK_NAMES, songLine } from "./words.ts";
@@ -70,7 +71,7 @@ function stage(): { el: HTMLElement; glass: Windshield } {
     name.textContent = glass.panel?.name ?? "";
     pad.turned();
   });
-  const pad = playPad(canvas, glass), el = h("main", { class: "stage" }, canvas, hud(glass), ...pad.el, nav, says);
+  const pad = playPad(canvas, glass), el = h("main", { class: "stage" }, canvas, hud(glass), ...pad.el, performBar(), nav, says);
   if (!glass.works) el.classList.add("plain");
   let read = 0;
   onFrame((ms) => {

@@ -3,16 +3,19 @@
 import type { Pattern } from "@strudel/core";
 import { liveLayers, trackProgram, voiced } from "../brain/code.ts";
 import { layersOn } from "../brain/form.ts";
+import { actsIn } from "../brain/moves.ts";
 import { perform } from "../brain/performer.ts";
 import type { Heard, Place } from "../brain/performer.ts";
 import { stepToMidi } from "../brain/theory.ts";
 import { DESK_FX, pieceOf, twistsIn } from "../brain/twists.ts";
 import type { Placed } from "../brain/twists.ts";
+import { vary } from "../brain/vary.ts";
 import { VOICES } from "../brain/voices.ts";
 import { needFor, pitchOf, ringsOut, soundName } from "../sound/names.ts";
 import type { Owners } from "../brain/blend.ts";
 import type { Need } from "../sound/names.ts";
-import type { Cue } from "./console-types.ts";
+import type { Act, Cue } from "./console-types.ts";
+import type { Play } from "./touches.ts";
 import { INSTRUMENTS } from "../sound/tones.ts";
 import { TRACKS, trackIndex } from "../types.ts";
 import type { Layer, Song, TrackId } from "../types.ts";
@@ -39,6 +42,8 @@ export interface BarPlan {
   filters: Record<TrackId, number>;
   line: string;
   twists: Placed[];
+  /** What recorded hands do, with times in bars. */
+  acts: Act[];
   playing: Playing;
   /** Tracks where layers from before stop, each with the first one that does. The long notes they still hold end at this bar line. */
   over: [track: TrackId, part: number][];
@@ -112,12 +117,32 @@ export function planBar({ song, parts }: Loaded, place: Place, was?: Playing): B
   const { events, filters, line } = perform(song, place, heard);
   const list = TRACKS.flatMap((track) => events[track].map((ev) => ({ track, ev })));
   list.sort((a, b) => a.ev.at - b.ev.at);
-  return { list, filters, line, twists: twistsIn(song, place.cycle), playing, over };
+  return { list, filters, line, twists: twistsIn(song, place.cycle), acts: actsIn(song, place), playing, over };
 }
 
 /** The twists of a bar on the clock of the mixing desk. */
 export const cuesOf = ({ twists }: BarPlan, start: number, dur: number): Cue[] =>
   twists.map(({ track, at, len, fx, size }) => ({ i: trackIndex(track), fx: DESK_FX[fx], from: start + at * dur, to: start + (at + len) * dur, piece: (pieceOf(fx, size) * dur) / 16 }));
+
+/** How far a finger holds each part back. While it changes the notes they all stay, but the automatic level has to rest then too. */
+export const gainsOf = ({ lean, vary: how }: Play) => lean ?? (how ? TRACKS.map(() => 1) : null);
+
+/** The recorded hands of a bar on the clock of the mixing desk. */
+export const actsOf = ({ acts }: BarPlan, start: number, dur: number): Act[] =>
+  acts.map((act) => {
+    const from = start + act.from * dur;
+    return act.lane === "picture" && act.does ? { ...act, from, does: { ...act.does, lean: gainsOf(act.does) ?? undefined } } : { ...act, from };
+  });
+
+/** The notes of a bar the way that recorded hands want them. */
+export function heardIn({ list, acts }: BarPlan, cycle: number, swing: number): Item[] {
+  const turns = acts.filter((act) => act.lane === "picture");
+  if (!turns.some(({ does }) => does?.vary)) return list;
+  return turns.flatMap(({ from, does }, i) => {
+    const to = turns[i + 1]?.from ?? Infinity;
+    return (does?.vary ? vary(list, does.vary, cycle, swing) : list).filter(({ ev }) => ev.at >= from && ev.at < to);
+  });
+}
 
 /**
  * The place of a song that comes in while another one still plays. It goes round in one section.
@@ -137,6 +162,8 @@ export function planShared(from: BarPlan, to: BarPlan, owner: Owners, was: Playi
     filters: each((id) => of(id)?.filters[id] ?? 0.5),
     line: from.line,
     twists: [from, to].flatMap((plan) => plan.twists.filter(({ track }) => of(track) === plan)),
+    // Hands play on the whole mix, and that belongs to the song that was there first.
+    acts: from.acts,
     playing: each((id) => of(id)?.playing[id] ?? []),
     over: TRACKS.flatMap((id) => of(id)?.over.filter(([track]) => track === id) ?? (was[id].length ? [[id, 0] as [TrackId, number]] : [])),
   };

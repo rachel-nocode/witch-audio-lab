@@ -1,5 +1,6 @@
 // The big picture is a touch pad: a finger on it plays the sound, and every picture does something else.
 // A tap still clears the glass, and a quick flick to the side brings another picture.
+import { hands } from "../app/hands.ts";
 import { shelf } from "../app/shelf.ts";
 import { engine } from "../engine/engine.ts";
 import { feed } from "../pictures/feed.ts";
@@ -7,6 +8,7 @@ import type { Panel } from "../pictures/panels.ts";
 import type { Windshield } from "../pictures/windshield.ts";
 import { clamp, drag, h, svg } from "./dom.ts";
 import type { Drag } from "./dom.ts";
+import type { Tool } from "../types.ts";
 import { onFrame } from "./frame.ts";
 import { Gesture } from "./gesture.ts";
 import { latch } from "./latch.ts";
@@ -30,6 +32,7 @@ export function playPad(canvas: HTMLCanvasElement, glass: Windshield): { el: HTM
   const reading = h("div", { class: "playing", "aria-hidden": "true" }, ...values.map((value, i) => h("p", null, names[i], value)));
   const hint = h("div", { class: "plays", "aria-hidden": "true" });
   const keys = new Set<string>();
+  let playing: Tool | null = null;
   let gesture: Gesture | null = null, last: Drag | null = null, down = 0, heard = 0, sent = "", kept = false, shown: Panel | null = null;
 
   const hold = (on: boolean) => {
@@ -42,15 +45,20 @@ export function playPad(canvas: HTMLCanvasElement, glass: Windshield): { el: HTM
     hold(false);
     sent = "";
     engine.touch({});
+    if (playing) hands.letGo(playing);
+    playing = null;
   };
   const play = () => {
-    if (!glass.pad) return;
+    if (!glass.pad || !glass.panel) return;
     const { says, ...wish } = glass.pad.play(finger.u, finger.v, { song: feed.song, chord: feed.chord }), key = JSON.stringify(wish);
     values.forEach((el, i) => write(el, says[i]));
     if (key === sent) return;
     sent = key;
     finger.play = wish;
     engine.touch(wish);
+  };
+  const keep = () => {
+    if (glass.panel) hands.play((playing = { picture: glass.panel.id }), finger.u, finger.v);
   };
   drag(canvas, {
     start: (d) => {
@@ -100,7 +108,10 @@ export function playPad(canvas: HTMLCanvasElement, glass: Windshield): { el: HTM
       hold(true);
       glass.touch(last.x * canvas.clientWidth, last.y * canvas.clientHeight);
     }
-    if (finger.held) play();
+    if (finger.held) {
+      play();
+      keep();
+    }
   });
 
   const turned = () => {

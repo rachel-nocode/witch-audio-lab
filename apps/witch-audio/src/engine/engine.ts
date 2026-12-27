@@ -16,7 +16,7 @@ import type { TwistFx } from "@repo/suite/twists";
 import { DESK_FX, pieceOf, twistsOf } from "../brain/twists.ts";
 import { vary } from "../brain/vary.ts";
 import type { Vary } from "../brain/vary.ts";
-import { cuesOf, follow, guestPlace, holding, load, needsOf, placeAt, planBar, planShared, sectionStart } from "./conductor.ts";
+import { actsOf, cuesOf, follow, gainsOf, guestPlace, heardIn, holding, load, needsOf, placeAt, planBar, planShared, sectionStart } from "./conductor.ts";
 import type { BarPlan, Item, Loaded, Playing } from "./conductor.ts";
 import { Desk } from "./desk.ts";
 import { aimFor } from "./loudness.ts";
@@ -35,10 +35,9 @@ interface Bar extends BarPlan {
   shared?: Shared & { place: Place };
   /** Its notes as a finger on a picture has changed them. */
   varied?: { how: Vary; list: Item[] };
+  /** The same with the moves that are kept in the song. */
+  heard?: Item[];
 }
-
-/** How far a finger holds each part back. While it changes the notes they all stay, but the automatic level has to rest then too. */
-const gainsOf = ({ lean, vary: how }: Play) => lean ?? (how ? TRACKS.map(() => 1) : null);
 
 /** A song that comes in while another one still plays. */
 export interface Shared extends Spot {
@@ -529,9 +528,10 @@ class Engine {
     return bar;
   }
 
-  /** Tells the desk about the twists of a bar. */
+  /** Tells the desk about the twists and the recorded hands of a bar. */
   private cue(bar: Bar) {
     this.desk?.later(bar.start, { type: "cues", list: cuesOf(bar, bar.start, bar.dur) });
+    this.desk?.later(bar.start, { type: "acts", list: actsOf(bar, bar.start, bar.dur) });
   }
 
   /** How loud a bar should be. While two songs share it, it moves from one to the other with the parts. */
@@ -615,9 +615,9 @@ class Engine {
 
   /** The notes of a bar, the way that a finger on a picture wants them. */
   private notes(bar: Bar): Item[] {
-    const how = this.finger.vary;
-    if (!how) return bar.list;
-    if (bar.varied?.how !== how) bar.varied = { how, list: vary(bar.list, how, bar.place.cycle, bar.loaded.song.swing) };
+    const { touch, lean, vary: how } = this.finger, { cycle } = bar.place, { swing } = bar.loaded.song;
+    if (!how) return touch || lean ? bar.list : (bar.heard ??= heardIn(bar, cycle, swing));
+    if (bar.varied?.how !== how) bar.varied = { how, list: vary(bar.list, how, cycle, swing) };
     return bar.varied.list;
   }
 
@@ -642,6 +642,14 @@ class Engine {
     if (!bar) return null;
     const at = Math.max(0, Math.min(1, (t - bar.start) / bar.dur));
     return { song: bar.loaded.song, place: bar.place, at, count: this.count - (this.bars.length - 1 - this.bars.indexOf(bar)) + at, line: bar.line, bpm: 240 / bar.dur };
+  }
+
+  /** Where a hand that plays right now can be found again: the section, and sixteenths since its start. Notes are handed over a little before they sound. */
+  moment(notes = false): { song: string; section: string; at: number } | null {
+    const t = notes ? this.cursor : this.ac?.currentTime ?? 0, bar = this.playing ? this.bars.findLast((b) => b.start <= t) : undefined;
+    if (!bar) return null;
+    const { song } = bar.loaded, { section, bar: inSection } = bar.place;
+    return { song: song.id, section: song.sections[section].id, at: (inSection + Math.min(1, (t - bar.start) / bar.dur)) * 16 };
   }
 
   /** Seconds per sixteenth, for effects that follow the beat. */
@@ -672,8 +680,9 @@ class Engine {
     for (const id of ids) this.desk?.later(at, { type: "hold", i: trackIndex(id), fx: DESK_FX[fx], piece: pieceOf(fx, size) * this.sixteenth, to });
   }
 
-  xy(x: number, y: number) {
-    this.desk?.send({ type: "xy", x, y });
+  /** The filter pad. Without `held` nobody is on it. */
+  xy(x: number, y: number, held: boolean) {
+    this.desk?.send({ type: "xy", x, y, held });
   }
 
   /** A finger plays a picture. An empty play lets go. */

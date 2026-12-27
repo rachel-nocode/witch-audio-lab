@@ -31,9 +31,18 @@ The app was called Isomer first. The directory site still sends `/isomer` links 
 A finger on the big picture plays the sound, and each picture does something else: echo on the river, a loop on the clock, another rhythm on the molecule. A tap still clears the glass, and a flick to the side brings another picture.
 
 - `src/pictures/pads.ts` says what a finger does on each picture, sideways and up. A new picture needs a pad too, the type check asks for it.
-- A pad can do three things: put an effect on the whole mix (`src/engine/touch.ts`), hold single parts back, or change the notes on their way to the sounds (`src/brain/vary.ts`). The song itself stays as it is.
+- A pad can do three things: put an effect on the whole mix (`src/engine/touch.ts`), hold single parts back, or change the notes on their way to the sounds (`src/brain/vary.ts`). The song itself stays as it is, unless Perform is on.
 - `src/ui/play-pad.ts` follows the finger, and `src/ui/gesture.ts` tells a tap, a flick and playing apart.
 - In `src/pictures/panels.ts` each picture answers the finger in its own way.
+
+## The performance mode
+
+While Perform is on, everything that is played on the picture, the FX pads and the filter pad stays in the song, and so in the MP3 and WAV. It is not in the loops, the MIDI file or the Strudel code.
+
+- `src/app/hands.ts` follows the hands and writes down their moves. A move belongs to the section that it was played over (`Section.moves`), so it goes along when the section is copied or put elsewhere.
+- `src/brain/moves.ts` says what the moves do in a bar. A picture is kept as the place of the finger, not as the effect, so it follows when the song changes key.
+- The desk gets them as `acts`, live and in a file alike. A real hand comes before a recorded one.
+- `src/ui/moves.ts` has the button and the list where each move can be taken out.
 
 ## The live set
 

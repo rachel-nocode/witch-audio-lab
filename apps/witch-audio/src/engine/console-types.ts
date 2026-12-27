@@ -1,5 +1,5 @@
 // Messages between the app and the mixing desk that runs on the audio thread.
-import type { TouchFx } from "./touches.ts";
+import type { Play, TouchFx } from "./touches.ts";
 
 export const STEMS = 8;
 
@@ -20,6 +20,17 @@ export interface Cue {
   piece: number;
 }
 
+/** The big picture, the FX pads and the filter pad can be played at the same time. */
+export type Lane = "picture" | "fx" | "filter";
+
+/** What a recorded hand does from a time on, until the next act on its lane. Null lets go. */
+export type Act = { from: number } & (
+  | { lane: "picture"; does: Play | null }
+  /** `size` is the length in sixteenths. While the id stays the same it is held on. */
+  | { lane: "fx"; does: { id: string; fx: PerfFx; size: number } | null }
+  | { lane: "filter"; does: [x: number, y: number] | null }
+);
+
 /** Any message can carry `at`, the audio time when it should take effect. */
 export type DeskIn = { at?: number } & DeskMsg;
 
@@ -38,7 +49,7 @@ type DeskMsg =
   | { type: "echo"; i: number; time?: number; feedback?: number; tone?: number }
   /** `aim` is the loudness in dB that the automatic level works toward. */
   | { type: "master"; aim?: number; volume?: number; drive?: number; tilt?: number; glue?: number; auto?: boolean; trim?: number }
-  | { type: "xy"; x: number; y: number }
+  | { type: "xy"; x: number; y: number; held: boolean }
   | { type: "perf"; fx: PerfFx; on: boolean; frames: number }
   /** A finger plays a picture: what it does to the mix, and its two controls (see touch.ts). `notes` are the strings that it can pluck. Null lets go. */
   | { type: "touch"; fx: TouchFx | null; a?: number; b?: number; notes?: number[] }
@@ -50,6 +61,8 @@ type DeskMsg =
   | { type: "hold"; i: number; fx: StemFx; piece: number; to: number }
   /** From now on a part remembers what it played, so that an effect can start at any time. */
   | { type: "listen"; i: number }
+  /** What recorded hands do from now on, in order. A hand that plays right now comes before them. */
+  | { type: "acts"; list: Act[] }
   | { type: "grid"; frames: number; from: number }
   | { type: "record"; on: boolean }
   | { type: "sync"; id: number }

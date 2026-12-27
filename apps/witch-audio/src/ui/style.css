@@ -314,6 +314,8 @@ option { background: var(--ground); color: var(--ink); }
 .arrange button small { font: 500 14px/1 var(--numbers); color: var(--grey); }
 .arrange button[aria-pressed="true"] { --tick: var(--hot); box-shadow: none; }
 .arrange button[data-here]::before { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--at) * 100%); background: var(--light); }
+/* Something was played on the pads here. */
+.arrange button[data-moves]::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--hot); }
 .arrange i { height: 22px; background: color-mix(in srgb, var(--dim) 34%, transparent); cursor: pointer; }
 .arrange i[data-on="1"] { background: linear-gradient(0deg, var(--part) 34%, color-mix(in srgb, var(--part) 16%, transparent) 0); }
 .arrange i[data-on="2"] { background: var(--part); }
@@ -328,7 +330,12 @@ option { background: var(--ground); color: var(--ink); }
 .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pads button { min-height: 50px; padding: 0 2px; touch-action: none; }
 .pads button.down { --tick: var(--hot); --fill: var(--hot); color: var(--ground); }
-.rec::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hot); }
+/* The performance mode, and what was played in it. */
+:is(.rec, .perform)::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--hot); }
+.perform[aria-pressed="true"]::before { animation: wait 0.5s ease-in-out infinite alternate; }
+.moves { display: grid; gap: 6px; }
+.moves .song-row[data-here] { --tick: var(--hot); color: var(--hot); }
+.performs .tabs [data-tab="jam"]::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--hot); }
 .rec.down { --tick: var(--hot); --long: 9px; --thick: 1.5px; }
 .rec.down::before { animation: wait 0.5s ease-in-out infinite alternate; }
 
