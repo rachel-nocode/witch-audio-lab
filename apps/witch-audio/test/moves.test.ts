@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { compose } from "../src/brain/compose.ts";
 import { actsIn, movesOf, pointAt, trace, withMove, withoutMoves } from "../src/brain/moves.ts";
 import type { Act, DeskIn } from "../src/engine/console-types.ts";
-import { actsOf, heardIn, load, placeAt, planBar } from "../src/engine/conductor.ts";
+import { actsOf, heardIn, load, loopOf, placeAt, planBar } from "../src/engine/conductor.ts";
 import type { Move, Song, Tool } from "../src/types.ts";
 import { SR, loud, play, tune } from "./desk-rig.ts";
 
@@ -41,6 +41,13 @@ test("a path keeps where the finger rested and where it went", () => {
 test("moves are listed once each, the latest first", () => {
   const [, a, b] = plain.sections, song = withMove(plain, [{ section: b.id, move: move("m2", river, 0, 9, [0, 0, 1]) }, { section: a.id, move: move("m1", roll, 8, 16) }, { section: b.id, move: move("m1", roll, 0, 4) }]);
   assert.deepEqual(movesOf(song).map(({ id, section, bar }) => [id, section, bar]), [["m2", 2, plain.sections[0].bars + a.bars], ["m1", 1, plain.sections[0].bars + 0.5]]);
+});
+
+test("a loop leaves out what was recorded", () => {
+  const song = having(move("a", roll, 0, 16), move("b", { picture: "loom" }, 8, 16, [8, 1, 1])), loop = loopOf(song, 1, 4);
+  assert.deepEqual(movesOf(loop), []);
+  assert.deepEqual([loop.sections[1].bars, loop.sections[1].end], [4, "none"]);
+  assert.deepEqual(loop, loopOf(plain, 1, 4));
 });
 
 test("a picture that changes the notes does so in its time, and the written notes stay", async () => {

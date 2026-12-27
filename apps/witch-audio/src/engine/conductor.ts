@@ -3,7 +3,7 @@
 import type { Pattern } from "@strudel/core";
 import { liveLayers, trackProgram, voiced } from "../brain/code.ts";
 import { layersOn } from "../brain/form.ts";
-import { actsIn } from "../brain/moves.ts";
+import { actsIn, withoutMoves } from "../brain/moves.ts";
 import { perform } from "../brain/performer.ts";
 import type { Heard, Place } from "../brain/performer.ts";
 import { stepToMidi } from "../brain/theory.ts";
@@ -86,6 +86,12 @@ export async function load(song: Song): Promise<Loaded> {
 export const sectionStart = (song: Song, index: number) => song.sections.slice(0, index).reduce((n, s) => n + s.bars, 0);
 
 export const placeAt = (song: Song, section: number, fresh = true): Place => ({ cycle: sectionStart(song, section), section, bar: 0, next: song.sections[section + 1], fresh });
+
+/** One section as it goes round in a loop. Fills, drops and what hands have played belong to the song, not to a loop. */
+export function loopOf(song: Song, section: number, bars: number): Song {
+  const plain = withoutMoves(song);
+  return { ...plain, drift: 0, twists: plain.twists && { ...plain.twists, change: 0 }, sections: plain.sections.map((s, i) => (i === section ? { ...s, bars, end: "none" as const } : s)) };
+}
 
 /** The bar after this one, or null at the end of the song. `hold` keeps repeating the section. */
 export function follow(song: Song, p: Place, hold: boolean): Place | null {

@@ -5,7 +5,7 @@ import type { Place } from "../brain/performer.ts";
 import { loadAll, setBankRate } from "../sound/bank.ts";
 import { TRACKS, songBars, trackIndex } from "../types.ts";
 import type { Song, TrackId } from "../types.ts";
-import { actsOf, cuesOf, follow, heardIn, load, needsIn, needsOf, placeAt, planBar } from "./conductor.ts";
+import { actsOf, cuesOf, follow, heardIn, load, loopOf, needsIn, needsOf, placeAt, planBar } from "./conductor.ts";
 import type { Loaded, Playing } from "./conductor.ts";
 import { METER, STEMS } from "./console-types.ts";
 import { Desk } from "./desk.ts";
@@ -127,10 +127,8 @@ async function render(loaded: Loaded, o: Required<Pick<BounceOptions, "tail" | "
 /** A section as one loop per part. Rooms and echoes ring over the seam, as they do when it plays on. */
 export async function bounceLoops(song: Song, section: number, options: Pick<BounceOptions, "progress" | "signal"> = {}) {
   const bars = Math.min(8, song.sections[section].bars), sampleRate = 44100, frames = Math.round((bars * 240 * sampleRate) / song.bpm);
-  // Fills, drops and what hands have played belong to the song, not to a loop.
-  const plain: Song = { ...withoutMoves(song), drift: 0, twists: song.twists && { ...song.twists, change: 0 }, sections: song.sections.map((s, i) => (i === section ? { ...s, bars, end: "none" as const } : s)) };
   // Parts leave before the master chain, so there is no level to find first.
-  const audio = await bounce(plain, { section, bars: bars * 2, tail: 0.1, sampleRate, hold: true, stems: true, trim: 1, ...options });
+  const audio = await bounce(loopOf(song, section, bars), { section, bars: bars * 2, tail: 0.1, sampleRate, hold: true, stems: true, trim: 1, ...options });
   const from = Math.round(LEAD * sampleRate) + frames, seam = Math.round(sampleRate * 0.02);
   const cut = (channel: number) => {
     const all = audio.getChannelData(channel), loop = all.slice(from, from + frames);
