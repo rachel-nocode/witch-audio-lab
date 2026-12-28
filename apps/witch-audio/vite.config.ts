@@ -1,4 +1,4 @@
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
@@ -83,6 +83,16 @@ function insideClaude(): Plugin {
 /** The license texts of everything the app is built from. The menu and the Plugins page link to it. */
 const LICENSES = "licenses.txt";
 
+/** Opens the license page. The AGPL asks that users are told their rights and where the source is; the menu only links here. */
+const OWN_LICENSE = `# witch.audio
+
+witch.audio is free software under the GNU Affero General Public License, version 3 or later, without any warranty.
+You may use, change and share it under the same license.
+
+Source code: https://github.com/rachel-nocode/witch-audio-lab
+
+`;
+
 /** Vite lists what the page itself imports. It does not see the fonts and what runs in a worker, so they are added here. */
 function restOfLicenses(): Plugin {
   const missed = ["@breezystack/lamejs", "@fontsource/rajdhani", "@fontsource/share-tech-mono"];
@@ -90,10 +100,12 @@ function restOfLicenses(): Plugin {
     name: "rest-of-licenses",
     apply: "build",
     writeBundle({ dir = "dist" }) {
+      const page = join(dir, LICENSES);
+      writeFileSync(page, OWN_LICENSE + readFileSync(page, "utf8"));
       for (const name of missed) {
         const from = (file: string) => readFileSync(new URL(`./node_modules/${name}/${file}`, import.meta.url), "utf8");
         const { version, license } = JSON.parse(from("package.json"));
-        appendFileSync(join(dir, LICENSES), `\n---\n\n## ${name} - ${version} (${license})\n\n${from("LICENSE")}\n`);
+        appendFileSync(page, `\n---\n\n## ${name} - ${version} (${license})\n\n${from("LICENSE")}\n`);
       }
     },
   };

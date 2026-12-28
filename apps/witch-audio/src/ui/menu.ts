@@ -122,8 +122,8 @@ export function openMenu(glass: Windshield) {
       button("Save picture", async () => { const p = await glass.picture(); if (p) await tell(offer(p, fileName(app.song.name, "png"))); }, { disabled: !glass.works })));
 
   const about = () => h("section", { class: "about" }, h("h3", null, "About"),
-    h("p", { class: "note" }, "The music is written on this device, by rules for each style. It is played by ", link("Strudel", "https://strudel.cc"), ", the open live coding language (AGPL). The drums and instruments are made here from scratch. The look is a bow to ", link("Polymer", "https://plasticmind.com/labs/polymer/"), " by Jesse Gardner."),
-    h("p", { class: "note" }, "witch.audio is free software under the AGPL, without any warranty. You may use, change and share it under the same license. ", link("Get the source code", "https://github.com/rachel-nocode/witch-audio-lab"), " · ", link("Licenses", `${import.meta.env.BASE_URL}licenses.txt`)),
+    h("p", { class: "note" }, "The music is written on this device, by rules for each style. It is played by ", link("Strudel", "https://strudel.cc"), ", the open live coding language (AGPL). The drums and instruments are made here from scratch."),
+    h("p", { class: "note" }, link("Licenses", `${import.meta.env.BASE_URL}licenses.txt`)),
     // Claude's own row of buttons is switched off to leave the phone's screen to the app.
     inClaude && h("claude-share", { hidden: true }, h("button", { type: "button" }, "Share this app")));
 

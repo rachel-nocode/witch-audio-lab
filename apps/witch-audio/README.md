@@ -2,7 +2,7 @@
 
 A pocket studio for techno, house and ambient. It writes a whole song, plays it with [Strudel](https://strudel.cc), shows it like the head-up display of a cockpit, and lets you change every note. Made for a phone held in one hand; it also fits foldables, tablets and computers.
 
-The live pictures and the colors are a bow to [Polymer](https://plasticmind.com/labs/polymer/). All sounds are made in code, no samples are used.
+All sounds are made in code, no samples are used.
 
 ## Run it
 
@@ -72,6 +72,6 @@ The wish box reads plain English. To add a word, put it here in `src/brain`:
 
 ## License
 
-AGPL-3.0-or-later, because Strudel is. People who use the app must be able to get this source code: the menu links to it, under About. If you run a changed copy, let that link lead to your own source.
+AGPL-3.0-or-later, because Strudel is. People who use the app must be able to get this source code: the license page links to it, and the menu links there. If you run a changed copy, let that link (`OWN_LICENSE` in `vite.config.ts`) lead to your own source.
 
-The build collects the license texts of all packages in `licenses.txt`. Fonts and packages that run in a worker have to be named in `restOfLicenses` in `vite.config.ts`.
+The build collects the license texts of all packages in `licenses.txt`, below witch.audio's own license and the link to its source. Fonts and packages that run in a worker have to be named in `restOfLicenses` in `vite.config.ts`.

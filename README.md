@@ -28,7 +28,6 @@ pnpm build
 ## Credits
 
 - [Strudel](https://strudel.cc) and its sound engine superdough play the music (AGPL-3.0-or-later). `apps/witch-audio/vite.config.ts` changes superdough in a few places while building.
-- [Polymer](https://plasticmind.com/labs/polymer/) by Jesse Gardner inspired the look (AGPL-3.0).
 - [lamejs](https://www.npmjs.com/package/@breezystack/lamejs) writes the MP3 files (LGPL-3.0).
 - Rajdhani and Share Tech Mono are the fonts (SIL Open Font License).
 
