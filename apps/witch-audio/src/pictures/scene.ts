@@ -5,7 +5,7 @@ import type { Vary } from "../brain/vary.ts";
 import type { Item } from "../engine/conductor.ts";
 import type { Play } from "../engine/touches.ts";
 import { GENRES, TRACKS } from "../types.ts";
-import type { Song } from "../types.ts";
+import type { Genre, Song } from "../types.ts";
 import type { Rgb } from "../ui/palettes.ts";
 import { feed } from "./feed.ts";
 import type { PadId } from "./pads.ts";
@@ -73,6 +73,9 @@ export interface Panel extends View {
 
 export const PARTS = TRACKS.length;
 export const all = GENRES;
+/** Genres that suit the same pictures. */
+export const soft: Genre[] = ["ambient", "house", "lofi", "amapiano"], hard: Genre[] = ["techno", "garage", "jungle", "dnb", "trance"];
+export const beats = all.filter((genre) => genre !== "ambient"), club = beats.filter((genre) => genre !== "lofi");
 /** The effect that the finger plays, with its two controls. */
 export const played = ({ play }: Finger) => play.touch ?? { a: 1, b: 0 };
 

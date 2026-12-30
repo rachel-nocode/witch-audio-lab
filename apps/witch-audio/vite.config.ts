@@ -67,7 +67,7 @@ function superdoughForPhones(): Plugin {
 
 /** The page inside Claude: without the way to the plugins, which are pages of the website, and with a description for Claude's search. */
 function insideClaude(): Plugin {
-  const about = "witch.audio is a pocket music studio for phones, also called a DAW, groovebox or beat maker. It writes whole techno, house, UK garage, lofi and ambient songs, plays them with Strudel live code, and shows them like the head-up display of a cockpit: a glowing live picture with the song, its energy and its loudness floating on the glass. Type a wish such as dark dub techno without hats, change every note, mix, arrange and perform the song, edit its code, then save it as MP3, loops or MIDI.";
+  const about = "witch.audio is a pocket music studio for phones, also called a DAW, groovebox or beat maker. It writes whole techno, house, UK garage, jungle, drum and bass, trance, amapiano, lofi and ambient songs, plays them with Strudel live code, and shows them like the head-up display of a cockpit: a glowing live picture with the song, its energy and its loudness floating on the glass. Type a wish such as dark dub techno without hats, change every note, mix, arrange and perform the song, edit its code, then save it as MP3, loops or MIDI.";
   return {
     name: "inside-claude",
     transformIndexHtml: {

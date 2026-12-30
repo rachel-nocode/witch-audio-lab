@@ -1,6 +1,6 @@
 // Song shapes: which parts play when, and how one section hands over to the next.
 import { TRACKS, isOff } from "../types.ts";
-import type { Ending, Genre, Section, SectionKind, Track, TrackId } from "../types.ts";
+import type { Ending, Genre, Section, SectionKind, Song, Track, TrackId } from "../types.ts";
 import type { Dice } from "./dice.ts";
 import { layerId } from "./parts.ts";
 
@@ -59,7 +59,16 @@ const SHAPES_AMBIENT: Shapes = {
   still: "eeeeeeee",
 };
 
-const SHAPES: Record<Genre, Shapes> = { techno: SHAPES_CLUB, house: SHAPES_CLUB, garage: { ...SHAPES_CLUB, groove: "2221210a" }, lofi: SHAPES_LOFI, ambient: SHAPES_AMBIENT };
+/** The breakdown belongs to the chords and the melody, without drums or bass. */
+const SHAPES_TRANCE: Shapes = { ...SHAPES_CLUB, groove: "2221210a", break: "00c00222" };
+
+/** Shakers and chords open the song, and the log drum stays away until the groove. */
+const SHAPES_AMAPIANO: Shapes = { ...SHAPES_CLUB, intro: "20220102", groove: "2222220a", break: "00c20222" };
+
+/** The chords set the scene, then the break and the sub come in together. */
+const SHAPES_BREAKS: Shapes = { ...SHAPES_CLUB, intro: "00c10202", groove: "2221220a" };
+
+const SHAPES: Record<Genre, Shapes> = { techno: SHAPES_CLUB, house: SHAPES_CLUB, garage: { ...SHAPES_CLUB, groove: "2221210a" }, lofi: SHAPES_LOFI, ambient: SHAPES_AMBIENT, jungle: SHAPES_BREAKS, dnb: SHAPES_BREAKS, trance: SHAPES_TRANCE, amapiano: SHAPES_AMAPIANO };
 
 export const SECTION_NAMES: Record<SectionKind, string> = { intro: "Intro", groove: "Groove", lift: "Lift", break: "Break", build: "Build", drop: "Drop", outro: "Outro", still: "Still" };
 
@@ -107,6 +116,17 @@ export function planForm(id: string, genre: Genre, dice: Dice, length: SongLengt
 }
 
 /** The first section worth hearing: where playback starts for a new song. */
+/** A stretch of a song that can stand alone. */
+export interface Cut { section: number; bar: number; bars: number }
+
+/** The best stretch of about so many seconds, in whole bars: the last moments before the peak, and then the peak. */
+export function bestCut({ sections, bpm }: Pick<Song, "sections" | "bpm">, seconds: number): Cut {
+  const peak = firstPeak(sections), before = sections[peak - 1];
+  const wanted = Math.max(2, 2 * Math.round((seconds * bpm) / 480)), lead = before ? Math.min(before.bars, Math.max(1, Math.floor(wanted / 4))) : 0;
+  const left = lead + sections.slice(peak).reduce((n, s) => n + s.bars, 0);
+  return { section: lead ? peak - 1 : peak, bar: lead ? before.bars - lead : 0, bars: Math.min(wanted, left) };
+}
+
 export function firstPeak(sections: Section[]): number {
   for (const kind of ["drop", "lift"]) {
     const at = sections.findIndex((s) => s.kind === kind);

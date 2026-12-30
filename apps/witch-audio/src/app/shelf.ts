@@ -24,6 +24,8 @@ export interface Prefs {
   seen?: boolean;
   /** Knows that the picture can be played, from the hint or from doing it. */
   plays?: boolean;
+  /** Seconds that taps along with the music come late on this phone. */
+  late?: number;
 }
 
 export interface Kept {

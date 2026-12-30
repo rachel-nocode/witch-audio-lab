@@ -62,12 +62,18 @@ export function feelOf(style: Style, macros: Macros): Macros {
 
 /** Keys whose low notes sit where a club system and a kick drum want them. */
 const HOUSE_ROOTS: [number, number][] = [[9, 5], [5, 4], [7, 4], [2, 3], [0, 3], [4, 3], [10, 2], [11, 2], [6, 1], [8, 1]];
+/** Low enough for the sub, high enough for a phone to play it. */
+const BREAK_ROOTS: [number, number][] = [[5, 5], [4, 4], [7, 4], [6, 3], [9, 3], [2, 2], [10, 2], [0, 2]];
 const ROOTS: Record<Genre, [number, number][]> = {
   techno: [[5, 5], [6, 3], [7, 4], [8, 2], [9, 5], [4, 4], [2, 2], [10, 1], [3, 1], [0, 1]],
   house: HOUSE_ROOTS,
   garage: HOUSE_ROOTS,
   lofi: [[0, 4], [2, 3], [3, 3], [5, 5], [7, 3], [8, 3], [9, 3], [10, 4]],
   ambient: [[0, 3], [2, 4], [4, 3], [5, 4], [7, 4], [9, 4], [10, 2], [3, 2], [8, 2]],
+  jungle: BREAK_ROOTS,
+  dnb: BREAK_ROOTS,
+  trance: [[9, 5], [6, 4], [7, 3], [4, 4], [11, 3], [2, 3], [5, 2], [1, 1]],
+  amapiano: HOUSE_ROOTS,
 };
 
 /** How often a happy or a sad song takes each scale, whatever its style prefers. */

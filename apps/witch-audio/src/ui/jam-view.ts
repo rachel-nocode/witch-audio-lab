@@ -10,6 +10,7 @@ import { chainButtons } from "./chain-buttons.ts";
 import { button, clamp, drag, h } from "./dom.ts";
 import { onFrame } from "./frame.ts";
 import { fxPads } from "./fx-pads.ts";
+import { openKit } from "./kit-view.ts";
 import { latch } from "./latch.ts";
 import { moveList, performButton, undoMove } from "./moves.ts";
 import type { Tool } from "../types.ts";
@@ -135,6 +136,7 @@ export function jamView(): HTMLElement {
     if (recorder.on && ms - last > 500) { last = ms; label(); }
   });
   return h("div", { class: "view jam" }, h("div", { class: "row even" }, performButton(), undoMove()), pad, fxPads(),
+    h("div", { class: "row even" }, button("Tap Kit: drum it yourself", openKit)),
     h("div", { class: "row even" }, jump("To the break", nextOf("break", "still")), jump("Build up", nextOf("build", "lift")), jump("To the drop", nextOf("drop"))),
     h("div", { class: "row even" }, keep, repeatButton("Repeat")), h("div", { class: "row even" }, rec, save, discard), chainButtons(), moveList());
 }

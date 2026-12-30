@@ -1,6 +1,6 @@
 # witch.audio
 
-A pocket studio for techno, house, UK garage, lofi and ambient. It writes a whole song, plays it with [Strudel](https://strudel.cc), shows it like the head-up display of a cockpit, and lets you change every note. Made for a phone held in one hand; it also fits foldables, tablets and computers.
+A pocket studio for techno, house, UK garage, jungle, drum and bass, trance, amapiano, lofi and ambient. It writes a whole song, plays it with [Strudel](https://strudel.cc), shows it like the head-up display of a cockpit, and lets you change every note. Made for a phone held in one hand; it also fits foldables, tablets and computers.
 
 All sounds are made in code, no samples are used.
 
@@ -14,11 +14,17 @@ It is the home page of the site at http://localhost:3000, and also answers at `/
 
 Every visit starts with a song that was just made. The one from last time is one Undo away, and songs that were heard but not saved wait under "Earlier songs" in the menu. A tab that is loaded again goes on with its song if someone chose or changed it.
 
+"Clip for Reels and TikTok" in the menu films about 15 seconds: the last bars before the drop and the drop, 1080 by 1920, with the live picture, the name and the sound. `bestCut` in `src/brain/form.ts` picks the bars and `src/save/clip.ts` films them while they play. The caption stays above the part that those apps cover with their own buttons.
+
+The Tap Kit on the Jam screen has four pads for two thumbs. While it records, the section repeats and every tap goes to the nearest step of a two-bar loop, swing included. It lands in a layer of its own in the drum part, which gets locked. `src/brain/taps.ts` does the work. Phones play sound and report touches late, so a timing check (`src/app/timing.ts`) measures that once.
+
+"Send a link" in the menu packs the whole song, with every change, into the part of the link after `#`. That part never reaches a server. `src/brain/carry.ts` packs and reads it. A new field of `Song` has to be added there too, or it gets lost on the way. Everything in such a link is checked, because a song turns into code that runs on the page. Code that somebody typed stays off until the person who opens the link allows it. Recorded sounds do not fit into a link and stay behind.
+
 The app was called Isomer first. The directory site still sends `/isomer` links here, and songs are still stored under the old name, so nothing gets lost.
 
 ## Where things are
 
-- `src/brain` writes the music: 39 styles, grooves, chords, melodies, song shapes. `invent.ts` bends the written lines, chords and shapes, so that no two songs are put together from the same pieces. It reads typed wishes, turns a song into Strudel code and back, and performs it bar by bar.
+- `src/brain` writes the music: 53 styles, grooves, chords, melodies, song shapes. `invent.ts` bends the written lines, chords and shapes, so that no two songs are put together from the same pieces. It reads typed wishes, turns a song into Strudel code and back, and performs it bar by bar.
 - `src/engine` plays it. `conductor.ts` runs the code, `console.worklet.ts` is the mixing desk (rooms, echoes, sidechain, and a level that keeps every song equally loud), `loudness.ts` says how loud that is, `bounce.ts` renders files.
 - `src/sound` makes the drums and instruments.
 - `src/pictures` draws the live pictures with WebGL2. `windshield.ts` picks one for every section of the song.

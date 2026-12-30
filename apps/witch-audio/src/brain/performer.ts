@@ -1,11 +1,14 @@
 // Performs the loop bar by bar: sections, fills, risers and the small liberties a live
 // player would take. Works on events, so it also performs hand-written code.
 import { TRACKS, trackIndex } from "../types.ts";
-import type { Section, Song, TrackId } from "../types.ts";
+import type { Genre, Section, Song, TrackId } from "../types.ts";
 import type { Ev } from "../engine/strudel.ts";
 import { Dice } from "./dice.ts";
 import { layersOn } from "./form.ts";
 import { VOICES, levelOf } from "./voices.ts";
+
+/** Genres whose drums fill with their own snare. */
+const OWN_FILLS = new Set<Genre>(["lofi", "jungle", "dnb"]);
 
 /** Where a bar sits in the song. */
 export interface Place {
@@ -113,9 +116,9 @@ const RUNS = [[12, 14, 15], [13, 14, 15], [12, 13, 14, 15], [10, 12, 13, 15], [8
 function drumFill(song: Song, dice: Dice): Ev[] {
   const run = dice.pick(RUNS);
   const own = song.tracks.clap.layers[0]?.voice;
-  // Loud toms and snares would tear a hole into a dusty beat.
-  const kind = song.genre === "lofi" && own ? "own" : dice.weigh<"own" | "toms" | "snare">([["own", own ? 3 : 0], ["toms", 2], ["snare", 2]]);
-  const toms = song.genre === "house" ? ["conga808hi", "tommid", "tomlo"] : ["tomhi", "tommid", "tomlo"];
+  // Loud toms and snares would tear a hole into a dusty beat, and a break fills with its own snare.
+  const kind = OWN_FILLS.has(song.genre) && own ? "own" : dice.weigh<"own" | "toms" | "snare">([["own", own ? 3 : 0], ["toms", 2], ["snare", 2]]);
+  const toms = song.genre === "house" || song.genre === "amapiano" ? ["conga808hi", "tommid", "tomlo"] : ["tomhi", "tommid", "tomlo"];
   return run.map((s, i) => {
     const gain = 0.45 + (0.45 * (i + 1)) / run.length;
     const voice = kind === "toms" ? toms[Math.min(2, Math.floor((i / run.length) * 3))] : kind === "own" && own && !own.includes("dub") ? own : "sd909snap";

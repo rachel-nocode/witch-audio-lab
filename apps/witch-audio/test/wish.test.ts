@@ -191,16 +191,28 @@ test("the examples in the empty box all work", () => {
   for (const style of ["peak", "deep", "drift"]) for (const text of EXAMPLES) {
     const song = compose(3, { style }), r = readWish(text, song);
     assert.ok(r.heard.length && !r.missed.length && text.length <= 26, text);
-    assert.equal(r.isNew, [EXAMPLES[0], "deep house with an organ", "speed garage at 134", "rainy lofi with a piano"].includes(text), `${style}: ${text}`);
+    assert.equal(r.isNew, [EXAMPLES[0], "deep house with an organ", "speed garage at 134", "rainy lofi with a piano", "jungle with a siren", "liquid drum and bass, 174", "uplifting trance", "amapiano with a piano"].includes(text), `${style}: ${text}`);
     if (!r.isNew) assert.ok(applyReading(song, r) !== song || (style === "drift" && text === "make it ambient"), `${style}: ${text}`);
   }
+});
+
+test("the fast genres go by many names", () => {
+  for (const [text, genre, style] of [
+    ["jungle", "jungle"], ["amen break", "jungle", "jungle"], ["ambient jungle", "jungle", "atmospheric"],
+    ["drum and bass", "dnb"], ["drum & bass", "dnb"], ["drum n bass", "dnb"], ["d&b", "dnb"], ["jump up dnb", "dnb", "jumpup"],
+    ["trance", "trance"], ["psy trance", "trance", "psytrance"], ["private school amapiano", "amapiano", "privateschool"],
+  ]) {
+    const { isNew, missed, wish } = readWish(text, compose(7, { style: "peak" }));
+    assert.deepEqual([isNew, missed, wish.genre, wish.style], [true, [], genre, style], text);
+  }
+  assert.equal(readWish("add a log drum", compose(7, { style: "deep" })).isNew, false);
 });
 
 test("words the reader does not know are named, not guessed", () => {
   assert.deepEqual(readWish("make it sound like a sad robot").missed, ["robot"]);
   // A melody has no offbeat rhythm of its own, and nothing else happens to it either.
   assert.deepEqual([readWish("offbeat melody", compose(7, { style: "peak" })).missed, readWish("offbeat melody", compose(7, { style: "peak" })).tasks], [["offbeat"], []]);
-  for (const [text, word] of [["zorblax", "zorblax"], ["drum and bass", "dnb"], ["make the bass sneeze", "sneeze"], ["slap bass", "slap"]]) {
+  for (const [text, word] of [["zorblax", "zorblax"], ["polka", "polka"], ["make the bass sneeze", "sneeze"], ["slap bass", "slap"]]) {
     const { heard, missed } = readWish(text);
     assert.deepEqual([heard, missed], [[], [word]]);
   }

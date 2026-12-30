@@ -43,6 +43,19 @@ export async function offer(data: Blob, name: string): Promise<Offered> {
   return { text: `Saved ${name}`, done: true };
 }
 
+/** Hands on a link: through the share sheet on a phone, and to the clipboard everywhere else. Call from a tap. */
+export async function offerLink(url: string, title: string): Promise<Offered> {
+  if (!inClaude && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ url })) {
+    try {
+      await navigator.share({ url, title });
+      return { text: "Link shared.", done: true };
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return { text: "Not shared." };
+    }
+  }
+  return (await copyText(url)) ? { text: "Link copied. It opens this very song.", done: true } : { text: "Copying is blocked here.", bad: true };
+}
+
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);

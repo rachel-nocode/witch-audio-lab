@@ -85,7 +85,7 @@ export async function load(song: Song): Promise<Loaded> {
 /** First cycle of a section when the song runs from its start. */
 export const sectionStart = (song: Song, index: number) => song.sections.slice(0, index).reduce((n, s) => n + s.bars, 0);
 
-export const placeAt = (song: Song, section: number, fresh = true): Place => ({ cycle: sectionStart(song, section), section, bar: 0, next: song.sections[section + 1], fresh });
+export const placeAt = (song: Song, section: number, fresh = true, bar = 0): Place => ({ cycle: sectionStart(song, section) + bar, section, bar, next: song.sections[section + 1], fresh });
 
 /** One section as it goes round in a loop. Fills, drops and what hands have played belong to the song, not to a loop. */
 export function loopOf(song: Song, section: number, bars: number): Song {
@@ -156,7 +156,7 @@ export function heardIn({ list, acts }: BarPlan, cycle: number, swing: number): 
  */
 export function guestPlace(song: Song, section: number, at: number, left: number): Place {
   const { bars } = song.sections[section], bar = (((left ? -left : at) % bars) + bars) % bars;
-  return { ...placeAt(song, section, false), cycle: sectionStart(song, section) + bar, bar, next: song.sections[section] };
+  return { ...placeAt(song, section, false, bar), next: song.sections[section] };
 }
 
 /** One bar in which every part comes from one of two songs. `was` is what played before. */

@@ -4,7 +4,7 @@ import { app } from "../app/app.ts";
 import { Dice } from "../brain/dice.ts";
 import { NAME } from "../name.ts";
 import { rgb, trackColors } from "../ui/palettes.ts";
-import type { Palette } from "../ui/palettes.ts";
+import type { Palette, Rgb } from "../ui/palettes.ts";
 import { songLine } from "../ui/words.ts";
 import { TRACKS } from "../types.ts";
 import type { Song } from "../types.ts";
@@ -22,6 +22,10 @@ const WIPE = 0.6;
 const SCENERY = PANELS.filter((p) => p.bleed);
 /** The share of the picture at its top and foot where a control has reached its end. */
 const EDGE = 0.06;
+/** Where the caption of a film ends. The apps that show it put their own words and buttons below. */
+const FOOT = 0.8;
+/** Pixels at the top of a film that those apps cover as well, how large the caption is written there, and its height. */
+const HEAD = 40, LARGE = 1.2, TAPE = 44;
 
 const ease = (x: number) => 1 - (1 - x) ** 3;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -39,6 +43,8 @@ export class Windshield {
   bare = false;
   /** The part of the stage that the readings leave free, in stage pixels. */
   room: Rect | null = null;
+  /** While a film is made, the size to draw at. The stage itself is out of sight then. */
+  private film: { w: number; h: number; dpr: number } | null = null;
   /** The free room is too low to read an instrument in it, so scenery takes its place. */
   low = false;
   /** Where each part can be seen right now, in stage pixels. */
@@ -101,9 +107,21 @@ export class Windshield {
     return this.canvas.clientHeight > 0;
   }
 
+  /** Nothing floats on top right now. */
+  private get clean() {
+    return this.bare || this.film !== null;
+  }
+
+  /** Draws at another size than the stage, signed and without readings, until it is told `null`. */
+  shoot(film: Windshield["film"]) {
+    this.film = film;
+    // The room jumps to its new size instead of gliding there.
+    this.inner = null;
+  }
+
   /** The pictures that can be read in the room there is. */
   private get fitting() {
-    return this.low && !this.bare ? SCENERY : PANELS;
+    return this.low && !this.clean ? SCENERY : PANELS;
   }
 
   /** Gives every section its picture. The very first one is the pressure map. */
@@ -157,14 +175,14 @@ export class Windshield {
   }
 
   frame(ms: number, signed = false) {
-    const { pen, canvas } = this, w = canvas.clientWidth, h = canvas.clientHeight;
+    const { pen, canvas, film } = this, { w, h, dpr } = film ?? { w: canvas.clientWidth, h: canvas.clientHeight, dpr: Math.min(3, devicePixelRatio || 1) };
     if (!pen || w < 40 || h < 40) return;
     const { calm } = app;
     // Half the pictures are enough when a phone struggles or the viewer wants calm.
-    this.skip = !signed && !this.skip && (this.sharp < 0.6 || calm);
+    this.skip = !signed && !film && !this.skip && (this.sharp < 0.6 || calm);
     if (this.skip) return;
     this.turn(this.wanted(calm));
-    pen.resize(w, h, Math.max(1, Math.min(3, devicePixelRatio || 1) * this.sharp));
+    pen.resize(w, h, Math.max(1, dpr * this.sharp));
     pen.glow = calm ? 0.45 : 0.95;
     pen.grain = calm ? 0.05 : 0.1;
     this.tune();
@@ -176,13 +194,15 @@ export class Windshield {
     if (this.live) this.spots = this.paint(pen, this.live, w, h, { x: 0, y: 0, w, h: cut });
     this.point(pen, w, h);
     if (this.old) pen.box(0, cut - 1.5, w, 2, this.colors.hot, 1 - this.change * 0.6);
-    if (signed) this.sign(pen, w, h);
+    if (film) this.sign(pen, w, h * FOOT, LARGE, 20, w - 42);
+    else if (signed) this.sign(pen, w, h);
     pen.show(this.colors.ground, ms / 1000);
   }
 
   /** Lets the drawing glide into the room that is free. */
   private settle(w: number, h: number) {
-    const goal = this.bare || !this.room ? { x: 0, y: 0, w, h } : this.room, now = (this.inner ??= { ...goal }), k = 1 - Math.exp(-feed.dt * 11);
+    const all = this.film ? { x: 0, y: HEAD, w, h: h * FOOT - TAPE * LARGE - HEAD } : { x: 0, y: 0, w, h };
+    const goal = this.clean || !this.room ? all : this.room, now = (this.inner ??= { ...goal }), k = 1 - Math.exp(-feed.dt * 11);
     for (const key of ["x", "y", "w", "h"] as const) {
       const d = goal[key] - now[key];
       now[key] = Math.abs(d) < 0.4 ? goal[key] : now[key] + d * k;
@@ -191,7 +211,7 @@ export class Windshield {
 
   /** Where a picture is drawn. Scenery has the whole stage, an instrument the room that is free. */
   private areaOf({ bleed }: Panel, w: number, h: number): Rect {
-    const inner = this.inner ?? { x: 0, y: 0, w, h }, edge = this.bare ? 14 : 6;
+    const inner = this.inner ?? { x: 0, y: 0, w, h }, edge = this.clean ? 14 : 6;
     return bleed ? { x: 0, y: 0, w, h } : { x: inner.x + edge, y: inner.y + edge, w: inner.w - edge * 2, h: inner.h - edge * 2 };
   }
 
@@ -235,7 +255,7 @@ export class Windshield {
     const inner = this.inner as Rect, area = this.areaOf(panel, w, h), finger = { ...this.finger, x: this.finger.x - area.x, y: this.finger.y - area.y, on: panel === this.panel ? this.finger.on : 0 };
     if (clip.h < 1 || area.w < 10 || area.h < 10) return [];
     pen.open(area, 1, clip);
-    const spots = draw({ pen, w: area.w, h: area.h, c: this.colors, u: Math.max(8, Math.min(13, Math.min(area.w * 0.045, area.h * 0.075))), room: panel.bleed ? inner : { x: 0, y: 0, w: area.w, h: area.h }, bare: this.bare, finger });
+    const spots = draw({ pen, w: area.w, h: area.h, c: this.colors, u: Math.max(8, Math.min(13, Math.min(area.w * 0.045, area.h * 0.075))), room: panel.bleed ? inner : { x: 0, y: 0, w: area.w, h: area.h }, bare: this.clean, finger });
     return spots ? spots.map((s): Spot | undefined => s && [s[0] + area.x, s[1] + area.y]) : [];
   }
 
@@ -248,15 +268,17 @@ export class Windshield {
     }
   }
 
-  /** The caption of a saved picture: the song, and where it was made. */
-  private sign(pen: Pen, w: number, h: number) {
-    const { ground, ink, hot, light } = this.colors, [before, after] = NAME.split("."), size = 17, base = h - 14;
-    pen.box(0, h - 44, w, 44, ground, 0.78);
-    pen.text(app.song.name, 14, h - 25, 13, ink);
-    pen.text(songLine(app.song), 14, h - 11, 10, light);
-    const right = w - 14 - pen.text(after, w - 14, base, size, ink, 1, { align: "right", font: "bold" });
-    pen.disc(right - 5, base - size * 0.3, 2.6, hot);
-    pen.text(before, right - 10, base, size, ink, 1, { align: "right", font: "bold" });
+  /** The caption of a saved picture or film: the song, and where it was made. It ends at `foot` and is `k` times as large as usual. */
+  private sign(pen: Pen, w: number, foot: number, k = 1, left = 14, right = w - 14) {
+    const { ground, ink, hot, light } = this.colors, [before, after] = NAME.split("."), size = 17 * k, base = foot - 14 * k;
+    pen.box(0, foot - TAPE * k, w, TAPE * k, ground, 0.78);
+    const dot = right - pen.text(after, right, base, size, ink, 1, { align: "right", font: "bold" });
+    pen.disc(dot - 5 * k, base - size * 0.3, 2.6 * k, hot);
+    const room = dot - 18 * k - pen.text(before, dot - 10 * k, base, size, ink, 1, { align: "right", font: "bold" }) - left;
+    // A long name gets smaller letters instead of running into the logo.
+    const line = (text: string, y: number, high: number, c: Rgb) => pen.text(text, left, foot - y * k, high * k * Math.min(1, room / pen.text(text, left, 0, high * k, c, 0)), c);
+    line(app.song.name, 25, 13, ink);
+    line(songLine(app.song), 11, 10, light);
   }
 
   /** The picture as a file, drawn fresh so nothing is missing. */

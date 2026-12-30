@@ -1,4 +1,5 @@
 // The words that a typed wish can use, and what each of them means here.
+import { GENRES } from "../types.ts";
 import type { Ending, Genre, MacroId, SectionKind, TrackId } from "../types.ts";
 import type { Where } from "./form.ts";
 import { FIGURES } from "./grooves.ts";
@@ -181,7 +182,7 @@ const SOUNDS: Record<string, string> = {
   rhodes: "rhodes lofi:lofikeys", "electric piano": "rhodes lofi:lofikeys", piano: "pianohouse ambient:felt techno:felt lofi:tapepiano", "grand piano": "pianohouse ambient:felt techno:felt", "felt piano": "felt", organ: "organ90", "organ bass": "organ", "church organ": "organ90", "pipe organ": "organ90",
   strings: "strings ambient:stringslow", string: "strings ambient:stringslow", violins: "strings ambient:stringslow", orchestra: "stringslow", choir: "choir", choral: "choir", vocals: "vox", vocal: "vox", "vocal chop": "vox", "vocal chops": "vox", voice: "vox", voices: "choir",
   vibraphone: "vibes", vibes: "vibes", glass: "glass", rave: "rave", "rave stab": "rave", "rave stabs": "rave", "dub chord": "dubchord", "dub chords": "dubchordlong",
-  "303": "acid", acid: "acid", squelch: "acid", reese: "reese", "fm bass": "fmbass", "808 bass": "boom", "sub bass": "sub", "dub bass": "dubsub", "upright bass": "upright", "double bass": "upright", "warp bass": "warp", wobble: "wobble", drone: "drone",
+  "303": "acid", acid: "acid", squelch: "acid", reese: "reese", "fm bass": "fmbass", "808 bass": "boom", "log drum": "logdrum", "log drums": "logdrum", growl: "neuro", "sub bass": "sub", "dub bass": "dubsub", "upright bass": "upright", "double bass": "upright", "warp bass": "warp", wobble: "wobble", drone: "drone",
   "808": "k808", "808 kick": "k808", "909": "k909", "606": "k606", "707": "k707", linn: "klinn", linndrum: "klinn", rumble: "krumble", heartbeat: "kheart",
   "open hat": "oh909", "open hats": "oh909", ride: "rd909", crash: "crash", shaker: "shaker", shakers: "shaker", rim: "rim909", rimshot: "rim909", rims: "rim909", snare: "sd909 lofi:sdtape", snares: "sd909 lofi:sdtape", brushes: "brush",
   congas: "congahi", conga: "congahi", bongos: "bongohi", bongo: "bongohi", toms: "tomlo", tom: "tomlo", cowbell: "cowbell", cowbells: "cowbell", clave: "clave", claves: "clave", woodblock: "wood", woodblocks: "wood",
@@ -308,10 +309,15 @@ const rewrite = (text: string, rules: Rule[]) => rules.reduce((out, [say, plain]
 const NAMES: Rule[] = [
   [/\b(laid|old|new|chill)[ -](back|school|out)\b/g, "$1$2"],
   [/\b(bass|slap|future) house\b/g, "$1-house"],
-  [/\b(neo|dungeon|hip|2|two|open) (rave|synth|hop|step|air)\b/g, "$1-$2"],
+  [/\b(neo|dungeon|hip|2|two|open|private) (rave|synth|hop|step|air|school)\b/g, "$1-$2"],
   [/\bhard groove\b/g, "hardgroove"],
   [/\blo[ -]?fi\b(?: (?:hip-?hop|beats)\b)?/g, "lofi"],
   [/\b(?:uk ?garage|ukg)\b/g, "garage"],
+  [/\b(?:drum ?(?:and|n) ?bass|d ?(?:and|n) ?b)\b/g, "dnb"],
+  [/\bjump up\b/g, "jump-up"],
+  [/\bpsy trance\b/g, "psytrance"],
+  [/\b(?:yanos|(?:ama)?piano music)\b/g, "amapiano"],
+  [/\bamen breaks?\b/g, "amen"],
   [/\bbassline garage\b/g, "sheffield garage"],
   [/\bboom[ -]bap\b/g, "boombap"],
   [/\bstranger things\b/g, "synthwave"],
@@ -337,7 +343,7 @@ const RHYTHMS: Rule[] = [
   [/\b(drums?|kicks?|claps?|snares?) (?:in |to |at )?half[ -]?time\b/g, "half_time $1"],
   [/\bhalf[ -]?time (?=(?:drum|kick|clap|snare)s?\b)/g, "half_time "],
   [/\bhalf[ -]?time\b(?: (?:beats?|rhythms?|grooves?|feel))?/g, "half_time drums"],
-  [/\b(break|broken)[ -]?beats? (techno|house|garage|lofi|ambient)\b/g, (_, what, genre) => `${genre === "ambient" ? "ambient techno" : genre} with ${what === "break" ? "breakbeat" : what} drums`],
+  [new RegExp(`\\b(break|broken)[ -]?beats? (${GENRES.join("|")})\\b`, "g"), (_, what, genre) => `${genre === "ambient" ? "ambient techno" : genre} with ${what === "break" ? "breakbeat" : what} drums`],
   [/\bbreak[ -]?beats?\b(?! (?:kick|clap|snare|hat|drum)s?\b)/g, "breakbeat drums"],
   [/\b(broken|breakbeat drums) (?:beats?|rhythms?|grooves?|patterns?)\b/g, (_, name) => `${name.split(" ")[0]} drums`],
   [/\b(?:no|without) (?:broken|breakbeat) (?:drums?|kicks?)\b/g, "four_on_the_floor kick"],
@@ -478,8 +484,8 @@ const PAIRS = Object.keys(SOUNDS).filter((name) => name.includes(" ")).sort((a, 
 
 /** Small letters, a space on both sides of every word and every stop, and one word for every name and every rhythm. */
 export const cleaned = (text: string) => rewrite(
-  ` ${text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9#\-/ ]+/g, " , ").replace(/\s+/g, " ").trim()} `
-    .replace(/ drum (?:and|n) bass /g, " dnb ").replace(new RegExp(` (?:each|every|all|all the) (?=(?:drop|${SECTION})s? )`, "g"), " the "),
+  ` ${text.toLowerCase().replace(/[’']/g, "").replaceAll("&", " and ").replace(/[^a-z0-9#\-/ ]+/g, " , ").replace(/\s+/g, " ").trim()} `
+    .replace(new RegExp(` (?:each|every|all|all the) (?=(?:drop|${SECTION})s? )`, "g"), " the "),
   [...NAMES, ...RHYTHMS],
 );
 

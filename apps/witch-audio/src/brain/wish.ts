@@ -44,7 +44,7 @@ export interface Reading {
 export const EXAMPLES = [
   "dub techno, no hats, 122", "add strings and rain", "speed garage at 134", "rainy lofi with a piano", "busier hats, darker bass", "make it ambient", "keep the drums, new melody",
   "swap the lead for bells", "deep house with an organ", "less reverb on the clap", "new chords in F minor", "funkier bass, a bit slower",
-  "add a break, longer intro", "jazzy chords", "offbeat hats, rolling bass",
+  "jungle with a siren", "liquid drum and bass, 174", "uplifting trance", "amapiano with a piano", "add a break, longer intro", "jazzy chords", "offbeat hats, rolling bass",
 ];
 
 const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
@@ -92,15 +92,18 @@ function phrasesIn(text: string): Set<string> {
   return new Set(all.filter((p) => !all.some((q) => q.length > p.length && plain(q).includes(plain(p)))));
 }
 const isLofi = (word: string) => word === "lofi";
-const isTint = (genre: Genre) => genre === "lofi" || genre === "garage";
+/** The genres with the widest names. The others also say how these should sound. */
+const BROAD = new Set<Genre>(["techno", "house", "ambient"]);
+const isTint = (genre: Genre) => !BROAD.has(genre);
 
-/** "Lofi house" is house, and "garage techno" is techno: these two also say how another genre should sound. */
+/** "Lofi house" is house, and "garage techno" is techno. */
 const NAMED_FIRST: Genre[] = [...GENRES].sort((a, b) => Number(isTint(a)) - Number(isTint(b)));
 /** Which genre and style the words point to. `things` are the parts and sounds that a new song should have. */
 function styleIn(text: string, open?: Song, things?: Thing[]): Pick<Wish, "genre" | "style"> {
   const says = saysIn(text), said = phrasesIn(text);
   let genre = NAMED_FIRST.find(says), style: string | undefined, best = 0.5;
   if (says("tech house")) genre = "house";
+  if (says("ambient jungle")) genre = "jungle";
   if (says("ambient techno") || says("ambient house")) genre = "ambient";
   for (const [id, s] of Object.entries(STYLES)) {
     if (genre && s.genre !== genre) continue;
@@ -128,13 +131,15 @@ const LENDS: Record<string, TrackId[]> = {
   speedgarage: ["bass"], sheffield: ["bass"], sunday: ["keys"], futuregarage: ["lead", "air"], darkgarage: ["bass"], breakstep: ["kick", "clap"], newwave: ["lead"],
   study: ["keys", "air"], boombap: ["kick", "clap"], jazzhop: ["keys"], rainy: ["keys", "air"], sleepy: ["keys", "air"], bossalofi: ["keys"], tapesoul: ["keys", "lead"], chillwave: ["keys"],
   drift: ["keys", "air"], drone: ["air"], space: ["lead", "air"], pulse: ["perc", "lead"], dubamb: ["keys"], glass: ["lead"], dawn: ["keys", "air"], dark: ["keys", "air"],
+  jungle: ["kick", "clap"], ragga: ["lead", "keys"], atmospheric: ["kick", "clap", "air"], dnb: ["kick", "clap", "bass"], liquid: ["keys", "lead"], neuro: ["bass"], jumpup: ["bass"],
+  trance: ["keys", "lead"], progtrance: ["lead"], psytrance: ["bass", "lead"], acidtrance: ["lead"], amapiano: ["bass", "perc"], privateschool: ["keys"], sgija: ["bass"],
 };
 
 /** Words that point to another style than the song has, each with the style that it borrows from. One of the same genre goes best with it. */
 function lentIn(text: string, own?: string, genre?: Genre): [phrase: string, style: string][] {
   const mine = own ? phrasesOf(own) : [], order = [...(genre ? stylesOf(genre) : []), ...Object.keys(STYLES)];
   const tints = GENRES.filter((g) => isTint(g) && g !== genre && g !== own && saysIn(text)(g)), others = [...phrasesIn(text)].filter((p) => !mine.includes(p) && !GENRES.some((g) => g === p) && (!isFeeling(p) || isBlend(p)));
-  // Both of these genres have a style of the same name, which says best what they are about.
+  // All of these genres have a style of the same name, which says best what they are about.
   return [...tints.map((g): [string, string] => [g, g]), ...others.map((p): [string, string] => [p, order.find((id) => phrasesOf(id).includes(p)) as string])];
 }
 

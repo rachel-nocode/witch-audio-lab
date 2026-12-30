@@ -183,7 +183,7 @@ class Engine {
   private filterNow: Partial<Record<TrackId, number>> = {};
   private restarted: Partial<Record<TrackId, number>> = {};
   private retry: Partial<Record<TrackId, number>> = {};
-  private volume = 0.9;
+  volume = 0.9;
   private sleep = 0;
   /** What a finger on a picture does right now. */
   private finger: Play = {};
@@ -252,8 +252,8 @@ class Engine {
     return this.playing || this.coming !== null;
   }
 
-  /** Puts a new song on. While playing it takes over on the next bar line. */
-  async play(song: Song, section: number) {
+  /** Puts a new song on. While playing it takes over on the next bar line. From silence it can begin at any `bar` of the section. */
+  async play(song: Song, section: number, bar = 0) {
     if (this.lent) return this.tell("error", new Error("A file is being made. Play works again when it is ready."));
     const id = ++this.edit;
     this.coming = section;
@@ -264,7 +264,7 @@ class Engine {
       void this.ac?.resume();
       await booting;
       const loaded = await load(song), from = () => this.coming ?? section;
-      await this.prepare(id, loaded, () => sectionStart(song, from()));
+      await this.prepare(id, loaded, () => sectionStart(song, from()) + bar);
       if (id !== this.edit) return;
       const spot = { loaded, section: from() };
       this.arrived();
@@ -273,7 +273,7 @@ class Engine {
       } else {
         this.loaded = loaded;
         applyMix(this.desk as Desk, song);
-        this.begin(spot.section);
+        this.begin(spot.section, bar);
       }
     } catch (e) {
       if (id !== this.edit) return;
@@ -315,7 +315,7 @@ class Engine {
     this.tell("loading", false);
   }
 
-  private begin(section: number) {
+  private begin(section: number, bar: number) {
     const ac = this.ac as AudioContext;
     void ac.resume();
     const loaded = this.loaded as Loaded;
@@ -334,7 +334,7 @@ class Engine {
     this.touch(this.finger);
     const start = ac.currentTime + 0.12;
     this.cursor = start;
-    this.bars = [this.makeBar(loaded, placeAt(loaded.song, section), start)];
+    this.bars = [this.makeBar(loaded, placeAt(loaded.song, section, true, bar), start)];
     this.clock?.postMessage(25);
     this.pump();
     this.tell("state");
@@ -446,6 +446,28 @@ class Engine {
     }
   }
 
+  /** What a layer plays on its first step when it is all alone, with its sounds ready. */
+  private async single(song: Song, id: TrackId, layer: Layer): Promise<Ev[]> {
+    const alone: Song = { ...song, extra: undefined, tracks: { ...song.tracks, [id]: { ...song.tracks[id], layers: [layer], code: undefined } } };
+    for (const other of TRACKS) if (other !== id) alone.tracks[other] = { ...alone.tracks[other], layers: [], code: undefined };
+    const loaded = await load(alone);
+    await loadAll(needsOf(loaded, 0));
+    return loaded.parts[id].flatMap((p) => eventsIn(p, 0, song.bpm / 240)).filter((ev) => ev.at < 1 / 32).map((ev) => ({ ...ev, len: Math.min(ev.len, 1) }));
+  }
+
+  /** Gets a drum ready to be played by hand, with nothing left to wait for. Call it from a tap, because it opens the sound. */
+  async drum(song: Song, id: TrackId, layer: Layer): Promise<(v: number) => void> {
+    const booting = this.boot();
+    void this.ac?.resume();
+    await booting;
+    const evs = await this.single(song, id, { ...layer, on: true, steps: 16, hits: [{ s: 0, v: 1 }] }), dur = 240 / song.bpm;
+    return (v) => {
+      if (this.lent) return;
+      this.wake();
+      for (const ev of evs) fire(id, { ...ev, value: { ...ev.value, gain: Number(ev.value.gain ?? 1) * v } }, (this.ac as AudioContext).currentTime + 0.004, dur, 1 / dur, 0).catch((e: Error) => this.tell("error", e));
+    };
+  }
+
   /** Plays one note of a layer right away, so an edit can be heard while it is made. */
   async audition(song: Song, id: TrackId, layer: Layer, what?: Hit | Note) {
     // While the song plays, the edit is heard in its place soon enough.
@@ -457,16 +479,13 @@ class Engine {
       const hits = what && !("p" in what) ? [{ ...what, s: 0 }] : [{ s: 0, v: 0.85 }];
       const notes = [{ d: 4, p: 0, v: 0.8, ...(what && "p" in what ? what : {}), s: 0 }];
       const play = VOICES[layer.voice].play, one: Layer = { ...layer, on: true, steps: 16, hits: play === "hit" ? hits : [], notes: play === "note" || play === "chord" ? notes : [] };
-      const alone: Song = { ...song, extra: undefined, tracks: { ...song.tracks, [id]: { ...song.tracks[id], layers: [one], code: undefined } } };
-      for (const other of TRACKS) if (other !== id) alone.tracks[other] = { ...alone.tracks[other], layers: [], code: undefined };
-      const loaded = await load(alone);
-      await loadAll(needsOf(loaded, 0));
+      const evs = await this.single(song, id, one);
       if (this.lent) return;
       const ac = this.ac as AudioContext, dur = 240 / song.bpm;
       if (!this.playing) this.desk?.send({ type: "master", volume: this.volume });
       this.tire();
       silence(0.05, { orbit: trackIndex(id) + 1 });
-      for (const p of loaded.parts[id]) for (const ev of eventsIn(p, 0, song.bpm / 240)) if (ev.at < 1 / 32) await fire(id, { ...ev, len: Math.min(ev.len, 1) }, ac.currentTime + 0.03, dur, 1 / dur, 0);
+      for (const ev of evs) await fire(id, ev, ac.currentTime + 0.03, dur, 1 / dur, 0);
     } catch (e) {
       this.tell("error", e as Error);
     }

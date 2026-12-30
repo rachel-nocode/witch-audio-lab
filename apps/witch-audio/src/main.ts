@@ -1,7 +1,9 @@
 import { allSounds } from "@repo/suite/sounds";
 import { app } from "./app/app.ts";
+import { openPacked } from "./app/arrive.ts";
 import { connectPhone } from "./app/phone.ts";
 import { shelf } from "./app/shelf.ts";
+import { packedIn } from "./brain/carry.ts";
 import { compose } from "./brain/compose.ts";
 import { anySeed } from "./brain/dice.ts";
 import { learn } from "./brain/own.ts";
@@ -15,6 +17,8 @@ import { shell } from "./ui/shell.ts";
 function fromLink() {
   const q = new URLSearchParams(location.search), plugin = q.get("plugin");
   if (plugin && !__ARTIFACT__) void openPlugin(plugin);
+  const packed = packedIn(location.hash);
+  if (packed) return void openPacked(packed);
   const seed = Number(q.get("seed")), style = Object.keys(STYLES).find((id) => id === q.get("style")), genre = GENRES.find((g) => g === q.get("genre")), drift = q.get("drift");
   const song = seed || style || genre;
   if (song) app.load(compose(seed || anySeed(), {
@@ -29,6 +33,8 @@ function fromLink() {
 
 const glass = shell(document.getElementById("app") as HTMLElement);
 fromLink();
+// A song link that is opened in the tab where the app is already open.
+addEventListener("hashchange", () => { const packed = packedIn(location.hash); if (packed) void openPacked(packed); });
 connectPhone();
 // Loading the sounds early means the first tap on Play is answered at once.
 void engine.warm(app.song);

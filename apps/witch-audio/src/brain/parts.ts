@@ -164,13 +164,17 @@ export function makeHats(ctx: Ctx, dice: Dice): Layer[] {
 }
 
 /** Genres whose basses walk about, and whose chords like a pad behind them. */
-const LIKE_HOUSE = new Set<Genre>(["house", "garage", "lofi"]);
+const LIKE_HOUSE = new Set<Genre>(["house", "garage", "lofi", "jungle", "amapiano"]);
 
 const EUCLID_SOUNDS: Record<Genre, string> = {
   techno: "rimperc*3 tomlo*2 tommid*2 metalhi*3 clave808*2 conga808hi*2 conga808lo*2 zap wood cowbell blip*2 tom808lo",
   house: "congahi*3 congalo*3 bongohi*3 bongolo*2 woodhi*2 wood*2 clave*2 rimperc*2 tom808hi agogolo cowbell707",
   garage: "woodhi*3 wood*3 rimperc*3 bongohi*2 bongolo*2 clave808*2 conga808hi cowbell blip",
   lofi: "wood*2 woodhi*2 rimperc*3 shakersmall*2 bongohi congahi clave",
+  jungle: "bongohi*3 bongolo*2 congahi*3 congalo*2 rimperc*2 woodhi tamb",
+  dnb: "rimperc*4 metalhi*3 blip*2 woodhi*2 tamb zap",
+  trance: "rimperc*3 metalhi*2 tommid*2 tomhi blip*2 clave808 conga808hi",
+  amapiano: "woodhi*3 wood*2 congahi*3 congalo*2 rimperc*3 clave808*2 conga808hi*2",
   ambient: "drip*3 wood*2 woodhi*2 glitch1 conga808hi clave808*2 rimperc*2 metalhi",
 };
 

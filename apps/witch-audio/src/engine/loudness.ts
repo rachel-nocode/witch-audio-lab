@@ -3,7 +3,7 @@ import { TRACKS, isOpen } from "../types.ts";
 import type { Genre, Section, Song, TrackId } from "../types.ts";
 
 /** Loudness of a full mix, in dB against full scale. Ambient sits back. */
-export const AIM: Record<Genre, number> = { techno: -11, house: -11, garage: -11, lofi: -13, ambient: -14 };
+export const AIM: Record<Genre, number> = { techno: -11, house: -11, garage: -11, lofi: -13, ambient: -14, jungle: -11, dnb: -11, trance: -11, amapiano: -12 };
 
 /** How much each part adds to the loudness of the full mix, in dB. */
 const SHARE: Record<TrackId, number> = { kick: 0, clap: -7, hats: -9, perc: -11, bass: -3, keys: -6, lead: -7, air: -15 };

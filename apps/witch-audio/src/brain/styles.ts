@@ -76,7 +76,7 @@ export const STYLES: Record<string, Style> = {
     perc: "euclid*3 bell*2 rims*2 toms*2 bell707", bass: "acid*9 offbeat", bassSound: "acid*3 acidsq*2",
     keys: "none*6 dub2 stab2", keySound: "stab*2 rave", lead: "none*3 acid*3 seq*2", leadSound: "acidlead*4 bleep",
     air: "space*2 hum radio", form: "club*4 tunnel*3", pump: [0.5, 0.6], space: { room: 0.8, hall: 3.2, tone: 5600, shimmer: 0 },
-    feel: feel(0.74, 0.42, 0.55, 0.45, 0.32, 0.62, 0.35), mix: { bass: 1.5, lead: -1 }, voices: 3, words: "acid 303 squelch squelchy tb303 chicago rave psychedelic goa psytrance phuture",
+    feel: feel(0.74, 0.42, 0.55, 0.45, 0.32, 0.62, 0.35), mix: { bass: 1.5, lead: -1 }, voices: 3, words: "acid 303 squelch squelchy tb303 chicago rave psychedelic phuture",
   },
   dub: {
     genre: "techno", name: "Dub techno", blurb: "One chord dissolving in echo and tape",
@@ -96,7 +96,7 @@ export const STYLES: Record<string, Style> = {
     perc: "euclid*3 rims*2 blocks toms", bass: "prog*4 rolling*3 offbeat*2 octaves", bassSound: "analog*3 reese*3 roller*3",
     keys: "hold*6 long push", keySound: "haze*4 strings*2 stringslow*2 warm*2", lead: "arp*7 motif*5", leadSound: "trance*4 sawpluck*3 softpluck*2 hollow fmbell",
     air: "airstrings*3 airchoir*2 airhalo*2", form: "journey*5 club*2", pump: [0.7, 0.95], space: { room: 1.2, hall: 5.5, tone: 5600, shimmer: 0.1 },
-    feel: feel(0.66, 0.48, 0.55, 0.3, 0.62, 0.32, 0.18), mix: { keys: 1, lead: 1.5 }, voices: 4, words: "melodic emotional afterlife epic cinematic arpeggio arp uplifting euphoric sunrise trance dreamy tale_of_us anyma bicep jon_hopkins",
+    feel: feel(0.66, 0.48, 0.55, 0.3, 0.62, 0.32, 0.18), mix: { keys: 1, lead: 1.5 }, voices: 4, words: "melodic emotional afterlife epic cinematic arpeggio arp uplifting euphoric sunrise dreamy tale_of_us anyma bicep jon_hopkins",
   },
   hard: {
     genre: "techno", name: "Hard", blurb: "Fast, distorted and rude",
@@ -198,7 +198,7 @@ export const STYLES: Record<string, Style> = {
     perc: "euclid*2 tumbao2*2 rims*2 blocks*2 bongos", bass: "prog*5 offpush*3 rolling*2 deep3", bassSound: "analog*4 reese*3 round*2",
     keys: "hold*5 long*2 push*2", keySound: "haze*3 warm*3 strings*2 airpad*2", lead: "arp*6 motif*4 bells", leadSound: "softpluck*4 sawpluck*2 trance*2 kalimba",
     air: "airhalo*3 airstrings*2 sea", form: "journey*6", pump: [0.6, 0.9], space: { room: 1.2, hall: 5.5, tone: 5400, shimmer: 0.12 },
-    feel: feel(0.6, 0.58, 0.54, 0.4, 0.62, 0.22, 0.15), mix: { keys: 1, lead: 0.5 }, voices: 4, words: "progressive sunset beach open-air wide journey balearic tropical island road_trip melodic emotional cinematic epic anthemic uplifting euphoric dreamy dream_house trance eric_prydz deadmau5",
+    feel: feel(0.6, 0.58, 0.54, 0.4, 0.62, 0.22, 0.15), mix: { keys: 1, lead: 0.5 }, voices: 4, words: "progressive sunset beach open-air wide journey balearic tropical island road_trip melodic emotional cinematic epic anthemic uplifting euphoric dreamy dream_house eric_prydz deadmau5",
   },
   afro: {
     genre: "house", name: "Afro", blurb: "Woven percussion under a simple melody",
@@ -208,7 +208,7 @@ export const STYLES: Record<string, Style> = {
     perc: "afro*6 tumbao*4 talk*5 agogo*4 bongos*3 cascara*2", bass: "afro1*5 deep3*3 steps", bassSound: "sub*4 round*4 analog",
     keys: "hold*3 dub2*2 charleston*2 none", keySound: "warm*3 rhodes*2 choir*2 airpad", lead: "motif*5 arp*3 call*3", leadSound: "kalimba*5 marimba*4 nylon*2 oohs*2 koto",
     air: "airchoir*3 wind birds*2 airhalo", form: "journey*4 club*2", pump: [0.4, 0.7], space: { room: 1.1, hall: 4.6, tone: 5400, shimmer: 0 },
-    feel: feel(0.6, 0.52, 0.72, 0.68, 0.5, 0.18, 0.22), mix: { perc: 2 }, voices: 3, words: "afro african latin tribal organic amapiano gqom percussion drums jungle desert kalimba marimba shamanic primal black_coffee",
+    feel: feel(0.6, 0.52, 0.72, 0.68, 0.5, 0.18, 0.22), mix: { perc: 2 }, voices: 3, words: "afro african latin tribal organic gqom percussion drums desert kalimba marimba shamanic primal black_coffee",
   },
 
   // ================================================================ ambient
@@ -445,6 +445,150 @@ export const STYLES: Record<string, Style> = {
     air: "hum*3 sea*3 vinyl*2 airhalo*2", form: "loop*4 journey*2", pump: [0.5, 0.8], space: { room: 1.5, hall: 5, tone: 4200, shimmer: 0.12 },
     feel: feel(0.44, 0.66, 0.46, 0.4, 0.7, 0.42, 0.24), mix: { keys: 5, bass: -3, lead: 2, hats: 1 }, voices: 4, words: "chillwave vaporwave hazy dreamy sunset summer beach retro 80s vhs washed_out toro_y_moi",
   },
+  // ================================================================ jungle
+  jungle: {
+    genre: "jungle", name: "Amen", blurb: "Chopped breaks at full speed over a slow, deep sub",
+    bpm: [160, 168], swing: [0, 0.08], scales: "minor*6 dorian*2 phrygian", chords: "onefournine*3 stillnine*3 planed*3 still*2 dorianlift",
+    kick: "amen*6 amen2*4 think*2", kickSound: "kbreak*7 k909tight*2 klinn", clap: "amen*6 amen2*4 think*2", clapSound: "sdbreak*7 sd909snap*2 sdlinn",
+    hats: "ride*5 eights*3 hop*2", hatKit: "linn*4 dust*3 909", open: "none*3 one*2 last*2", ride: 0.3, shaker: 0.25,
+    perc: "jungle*4 bongos*2 tamb8*2", bass: "jungle1*5 jungle2*4 jungle3*3", bassSound: "boom*4 sub*4 dubsub*3 reese*2",
+    keys: "single*3 sync*2 hold*4 dub2*2", keySound: "rave*4 stab*2 strings*3 airpad*2 rhodes", lead: "chop*5 bells*2 none*2 call", leadSound: "voxhigh*4 vox*3 hoover softpluck siren",
+    air: "vinyl*2 radio*2 airstrings*2 rain", form: "double*4 club*3 dubplate*2", pump: [0.15, 0.4], space: { room: 0.8, hall: 3.6, tone: 5200, shimmer: 0 },
+    feel: feel(0.78, 0.42, 0.62, 0.6, 0.48, 0.55, 0.32), mix: { bass: 0.5, clap: 1.5, hats: -1 }, voices: 4, words: "amen oldschool rave 90s hardcore breakbeat_hardcore darkcore chopped goldie shy_fx dillinja lemon_d pressure",
+  },
+  ragga: {
+    genre: "jungle", name: "Ragga", blurb: "Sirens, offbeat organ and a rude bass line",
+    bpm: [158, 166], swing: [0.02, 0.1], scales: "minor*6 dorian*3", chords: "still*4 onefour*4 onefournine*2",
+    kick: "amen*5 amen2*3 think*4", kickSound: "kbreak*6 k808tight*2 k909tight", clap: "amen*5 amen2*3 think*4", clapSound: "sdbreak*7 sd909snap*2",
+    hats: "eights*4 ride*3 hop*2", hatKit: "linn*4 dust*3", open: "one*3 none*3", ride: 0.15, shaker: 0.4,
+    perc: "jungle*5 bongos*4 tumbao2*2 agogo", bass: "jungle1*4 jungle2*5 dub1*2", bassSound: "boom*5 dubsub*4 organ*2 warp",
+    keys: "skank*8 dub*2 single", keySound: "organ90*5 dubchord*3 stab*2", lead: "call*5 chop*4", leadSound: "siren*5 vox*3 voxhigh*3",
+    air: "vinyl*3 radio*3 hum", form: "dubplate*5 double*3", pump: [0.15, 0.4], space: { room: 1.1, hall: 4.2, tone: 4600, shimmer: 0 },
+    feel: feel(0.76, 0.5, 0.64, 0.66, 0.55, 0.5, 0.35), mix: { bass: 0.5, clap: 1.5, keys: 2, hats: -1 }, voices: 3, words: "ragga reggae dancehall dub soundsystem sound_system rude siren congo_natty general_levy m-beat jamaica",
+  },
+  atmospheric: {
+    genre: "jungle", name: "Atmospheric", blurb: "Breaks far below a wide, warm sky",
+    bpm: [158, 166], swing: [0, 0.08], scales: "minor*5 dorian*3 major lydian", chords: "onefournine*4 planed*3 stillnine*2 dorianlift*2 plagal float",
+    kick: "amen2*4 think*4 amen*2", kickSound: "kbreak*5 k909tight*3 kdeep*2", clap: "think*4 amen2*4 amen*2", clapSound: "sdbreak*5 sdlinn*3 sd909",
+    hats: "ride*5 eights*2 brush*2", hatKit: "dust*4 linn*3 909", open: "none*3 last*3", ride: 0.4, shaker: 0.4,
+    perc: "jungle*3 bongos*2 none*3 drips*2", bass: "jungle3*5 jungle1*3 reese*2", bassSound: "sub*5 dubsub*5 boom*2",
+    keys: "hold*9 lazy", keySound: "airpad*4 warm*4 strings*3 haze*2 choir*2 rhodes", lead: "bells*4 arp*3 motif*2 chop*2", leadSound: "fmbell*3 softpluck*3 rhodeslead*3 oohs*2 vibeslead*2",
+    air: "airhalo*3 rain*2 sea*2 airstrings*2 birds", form: "journey*5 slow*2", pump: [0.12, 0.4], space: { room: 1.8, hall: 7, tone: 5600, shimmer: 0.12 },
+    feel: feel(0.58, 0.55, 0.52, 0.5, 0.82, 0.22, 0.3), mix: { keys: 2, lead: 1, bass: -0.5, clap: 1 }, voices: 4, words: "atmospheric intelligent ambient dreamy floating lush deep ocean space jazzy ltj_bukem bukem omni_trio good_looking",
+  },
+  // ================================================================ drum and bass
+  dnb: {
+    genre: "dnb", name: "Rollers", blurb: "A two-step beat and a bass that never stops",
+    bpm: [172, 176], swing: [0, 0.06], scales: "minor*6 phrygian*2 dorian", chords: "still*4 stillnine*3 onefour*3 planedup",
+    kick: "roller*5 step*4 step4*2", kickSound: "k909tight*4 kbreak*3 k909", clap: "roller*5 two4*3 think", clapSound: "sd909snap*4 sdbreak*3 sd909big*2",
+    hats: "roller*4 ride*4 offghost*2", hatKit: "909*5 606*2 linn", open: "none*4 one*2 off", ride: 0.4, shaker: 0.45,
+    perc: "euclid*4 rims*2 tamb8*2", bass: "roller*7 reese*2 neuro*2", bassSound: "reese*5 sub*3 analog*2 round",
+    keys: "dub2*3 single*2 techno*2 hold*2", keySound: "stab*3 dubchord*3 haze*2 hollowstab", lead: "seq*5 chop*2 bells*3", leadSound: "bleep*3 hollow*2 voxhigh*2 fmwood softpluck",
+    air: "space*3 airbowed*2 hum*2 rain", form: "double*5 club*3", pump: [0.25, 0.4], space: { room: 0.8, hall: 3.4, tone: 5200, shimmer: 0 },
+    feel: feel(0.78, 0.36, 0.58, 0.42, 0.45, 0.5, 0.25), mix: { bass: 1 }, voices: 3, words: "rollers roller rolling steppers two-step minimal tech metalheadz hospital fabric calibre dbridge driving",
+  },
+  liquid: {
+    genre: "dnb", name: "Liquid", blurb: "Soul chords and piano gliding over fast drums",
+    bpm: [172, 176], swing: [0, 0.08], scales: "minor*6 major*3", chords: "soulturn*3 velvet*3 epicshort*3 rainy*2 onefournine*2 round tender*2",
+    kick: "step*5 roller*4 step4", kickSound: "k909tight*5 k909*2 kbreak*2", clap: "two4*3 roller*6", clapSound: "sd909*3 sd909snap*3 sdbreak*2 sdlinn",
+    hats: "ride*4 roller*4 offghost*2", hatKit: "909*4 linn*3", open: "none*3 last*2 one*2", ride: 0.5, shaker: 0.55,
+    perc: "tamb8*3 bongos*2 none*3 rims", bass: "reese*4 roller*2 dub1*3 jungle3*2", bassSound: "sub*5 round*3 reese*3",
+    keys: "hold*3 lazy*3 piano2*2 deep2*2", keySound: "rhodes*4 pianohouse*4 strings*3 warm*3", lead: "chop*4 motif*4 arp*3", leadSound: "voxhigh*3 vox*2 rhodeslead*3 softpluck*3 oohs*2",
+    air: "airstrings*3 airhalo*2 rain*2 vinyl", form: "journey*4 double*3 club", pump: [0.25, 0.45], space: { room: 1.2, hall: 5, tone: 5800, shimmer: 0.08 },
+    feel: feel(0.66, 0.62, 0.56, 0.42, 0.62, 0.2, 0.16), mix: { keys: 2, lead: 1 }, voices: 4, words: "liquid soulful smooth jazzy emotional uplifting piano vocal summer beautiful dreamy high_contrast logistics netsky london_elektricity lenzman etherwood",
+  },
+  neuro: {
+    genre: "dnb", name: "Neurofunk", blurb: "Growling machines and a cold, exact beat",
+    bpm: [172, 178], swing: [0, 0.03], scales: "phrygian*5 minor*4 harmonic*2 locrian", chords: "still*4 power*4 neaplong*2 planedup*2",
+    kick: "step2*3 step*4 step3*3", kickSound: "k909hard*3 k909driven*3 k909tight*3", clap: "two4*6 roller*2", clapSound: "sd909snap*4 sd909big*3 sdbreak*2",
+    hats: "roller*3 offghost*3 broken*3", hatKit: "909*5 606*3", open: "none*4 one*2", ride: 0.3, shaker: 0.1,
+    perc: "metalhit*3 euclid*3 glitch*4 poly*2 zaps", bass: "neuro*8 roller*2", bassSound: "neuro*7 reese*3 warp*2",
+    keys: "none*4 single*2 dub2*2", keySound: "hollowstab*2 haze*2 stab", lead: "seq*5 none*3 call", leadSound: "bleep*4 hollow*2 hoover fmwood",
+    air: "space*3 airbowed*3 hum*2", form: "double*5 tunnel*2 club*2", pump: [0.3, 0.35], space: { room: 0.7, hall: 3, tone: 4800, shimmer: 0 },
+    feel: feel(0.88, 0.2, 0.62, 0.36, 0.38, 0.82, 0.5), mix: { bass: 1.5 }, voices: 3, words: "neuro neurofunk dark heavy techstep robotic machine cyberpunk aggressive noisia black_sun_empire phace mefjus ed_rush optical",
+  },
+  jumpup: {
+    genre: "dnb", name: "Jump up", blurb: "Big wobbling bass made for a jumping crowd",
+    bpm: [173, 177], swing: [0, 0.08], scales: "minor*6 phrygian*2 harmonic", chords: "still*6 power*3 onefour*2",
+    kick: "step*4 step2*3 roller*3", kickSound: "k909*4 k909tight*3 k909driven", clap: "two4*7 roller*2", clapSound: "sd909snap*4 sd909big*4 cp909big",
+    hats: "eights*3 ride*4 roller*2", hatKit: "909*5 linn", open: "none*3 off one*2", ride: 0.5, shaker: 0.15,
+    perc: "none*3 rims*2 toms*2 euclid*2", bass: "jumpup*6 wobble*4 bassline*2", bassSound: "wobble*5 warp*4 neuro*3",
+    keys: "single*3 stab2*2 none*2", keySound: "rave*4 stab*3", lead: "chop*4 call*3 none*2", leadSound: "voxhigh*3 siren*3 hoover*2 vox*2",
+    air: "hum*2 radio*2 space", form: "double*6 dubplate*2", pump: [0.25, 0.4], space: { room: 0.7, hall: 2.8, tone: 5200, shimmer: 0 },
+    feel: feel(0.9, 0.46, 0.52, 0.5, 0.32, 0.72, 0.42), mix: { bass: 1.5 }, voices: 3, words: "jump-up wobble wobbly dancefloor festival party rowdy banger hype chase_and_status pendulum andy_c hedex",
+  },
+  // ================================================================ trance
+  trance: {
+    genre: "trance", name: "Uplifting", blurb: "Supersaws, a long breakdown and hands in the air",
+    bpm: [136, 140], swing: [0, 0.02], scales: "minor*8 harmonic", chords: "hands*5 epicshort*4 rush*3 epic*3 lift*2 fall",
+    kick: "four*9", kickSound: "k909*5 k909driven*3 k909long", clap: "two4*8 push", clapSound: "cp909*5 cp909big*3 sd909snap",
+    hats: "sixteen*4 offghost*3 roll", hatKit: "909*8", open: "off*9", ride: 0.6, shaker: 0.3,
+    perc: "euclid*2 none*4 tamb*2 rims", bass: "rolling*5 trance*3 prog*3 offbeat*2", bassSound: "roller*5 analog*3 picked*2",
+    keys: "gate*5 hold*4 gate2*2", keySound: "supersaw*8 strings*2 haze", lead: "arp*6 motif*6", leadSound: "anthem*6 trance*5 sawpluck",
+    air: "airstrings*4 airchoir*3 airhalo*2", form: "journey*6 club*2", pump: [0.75, 0.85], space: { room: 1.4, hall: 6, tone: 6200, shimmer: 0.12 },
+    feel: feel(0.82, 0.58, 0.62, 0.22, 0.68, 0.28, 0.12), mix: { keys: 2, lead: 2 }, voices: 4, words: "uplifting euphoric epic anthem anthemic supersaw supersaws festival hands_up emotional 90s armin armin_van_buuren tiesto paul_van_dyk ferry_corsten above_beyond sunrise",
+  },
+  progtrance: {
+    genre: "trance", name: "Progressive trance", blurb: "A slow climb with a warm bass and a patient melody",
+    bpm: [128, 134], swing: [0, 0.05], scales: "minor*8 harmonic major", chords: "epic*4 yearn*3 lift*3 hands*2 fall*2 sunset",
+    kick: "four*8 push", kickSound: "k909*4 k909tight*3 k909long", clap: "two4*7 four*2", clapSound: "cp909*5 cp808*2 cplinn",
+    hats: "offghost*4 sixteen*3 gallop", hatKit: "909*6 606*2", open: "off*7 late", ride: 0.4, shaker: 0.5,
+    perc: "euclid*3 rims*2 blocks*2", bass: "prog*4 trance*3 offbeat*3 rolling*2", bassSound: "analog*4 roller*3 round*2 reese",
+    keys: "hold*6 long*2 gate", keySound: "supersaw*3 haze*3 warm*3 strings*2", lead: "arp*7 motif*4", leadSound: "trance*5 sawpluck*3 softpluck*3 anthem",
+    air: "airstrings*3 airhalo*3 sea", form: "journey*6 slow*2", pump: [0.65, 0.9], space: { room: 1.4, hall: 6, tone: 5600, shimmer: 0.12 },
+    feel: feel(0.66, 0.58, 0.54, 0.28, 0.7, 0.22, 0.16), mix: { keys: 1.5, lead: 1.5 }, voices: 4, words: "progressive melodic deep smooth warm sunset beach balearic ibiza dreamy journey anjunabeats sasha chicane solarstone",
+  },
+  psytrance: {
+    genre: "trance", name: "Psytrance", blurb: "A bass on every gap and sounds that twist",
+    bpm: [140, 146], swing: [0, 0.01], scales: "phrygian*6 harmonic*3 minor*2", chords: "still*5 power*4 neaplong*2 planedup",
+    kick: "four*9", kickSound: "k909tight*6 k909*3", clap: "two4*5 none*2 four", clapSound: "cp909dry*3 cp909*3 sd909snap*2",
+    hats: "offghost*3 sixteen*4 off*2", hatKit: "909*7 606*2", open: "off*8", ride: 0.25, shaker: 0.15,
+    perc: "zaps*3 blips*4 euclid*3 glitch*3 poly*2", bass: "psy*6 psy2*4", bassSound: "picked*6 roller*4",
+    keys: "none*4 hold*2 sync", keySound: "haze*3 choir*2 stab", lead: "acid*5 seq*5 arp*2", leadSound: "acidlead*6 bleep*3 fmwood*2 hollow*2",
+    air: "space*4 airbowed*2 wind", form: "tunnel*4 club*3 journey*2", pump: [0.45, 0.35], space: { room: 0.9, hall: 4, tone: 5400, shimmer: 0 },
+    feel: feel(0.86, 0.34, 0.64, 0.2, 0.5, 0.52, 0.66), mix: { bass: 1, lead: 1 }, voices: 3, words: "psytrance psy psychedelic goa trippy alien forest full_on hypnotic astral infected_mushroom astrix vini_vici shpongle",
+  },
+  acidtrance: {
+    genre: "trance", name: "Acid trance", blurb: "A 303 that climbs for minutes over soft strings",
+    bpm: [134, 140], swing: [0, 0.03], scales: "minor*7 phrygian*2 harmonic", chords: "still*3 onefour*2 epic*3 rush*2 onesix*2",
+    kick: "four*8 push", kickSound: "k909*6 k909driven*2", clap: "two4*6 push", clapSound: "cp909*5 sd909*2",
+    hats: "sixteen*5 offghost*2", hatKit: "909*7", open: "off*8", ride: 0.5, shaker: 0.1,
+    perc: "euclid*3 rims*2 toms none*2", bass: "acid*4 offbeat*4 rolling*2", bassSound: "acid*4 acidsq*2 roller*2",
+    keys: "hold*7 gate*2", keySound: "strings*4 stringslow*3 haze*3 choir", lead: "acid*8 arp*3", leadSound: "acidlead*8 trance*3",
+    air: "airstrings*3 airchoir*2 space*2", form: "journey*4 club*3 tunnel", pump: [0.6, 0.75], space: { room: 1.2, hall: 5, tone: 5600, shimmer: 0.05 },
+    feel: feel(0.8, 0.44, 0.6, 0.26, 0.56, 0.56, 0.34), mix: { keys: 1, lead: 1 }, voices: 4, words: "acid 303 squelchy tb303 hardfloor union_jack art_of_trance raw classic berlin mfs",
+  },
+  // ================================================================ amapiano
+  amapiano: {
+    genre: "amapiano", name: "Log drum", blurb: "Shakers, soft chords and a bass drum that sings",
+    bpm: [110, 115], swing: [0.06, 0.18], scales: "minor*6 dorian*3", chords: "onefournine*4 stillnine*3 stroll*2 planed*2 onefour*2",
+    kick: "piano*5 piano2*3 four*2", kickSound: "kdeep*5 k909tight*3 k808tight*2", clap: "rimpiano*6 rimthree*3 rimclave*2", clapSound: "rim909*4 rim808*3 rimlinn*2",
+    hats: "offghost*4 off*3 minimal*2", hatKit: "909*4 808*3", open: "none*4 one*2 two", ride: 0.05, shaker: 0,
+    perc: "yanos*8 yanos2*5 tumbao*2", bass: "log1*5 log2*5 log3*3 log4*3", bassSound: "logdrum*9 logdark*2",
+    keys: "hold*3 deep3*3 piano4*3 lazy*2", keySound: "rhodes*5 warm*3 airpad*2 pianohouse*2 organ90", lead: "motif*4 call*3 chop*4", leadSound: "whistle*3 voxhigh*3 vox*2 rhodeslead*3 oohs*2",
+    air: "airhalo*2 airstrings*2 vinyl*2 hum", form: "journey*3 club*4 slow*2", pump: [0.25, 0.6], space: { room: 1.1, hall: 4.4, tone: 5200, shimmer: 0 },
+    feel: feel(0.58, 0.54, 0.6, 0.68, 0.56, 0.24, 0.22), mix: { perc: 4, bass: 1 }, voices: 4, words: "log_drum piano shaker shakers south_african africa summer party groovy kabza kabza_de_small maphorisa dj_maphorisa tyla uncle_waffles scorpion_kings",
+  },
+  privateschool: {
+    genre: "amapiano", name: "Private school", blurb: "Jazz chords and live keys, late in the evening",
+    bpm: [108, 113], swing: [0.08, 0.22], scales: "minor*4 dorian*4 major*3", chords: "stroll*4 onefournine*4 soul*2 jazz*3 round*2 float*2",
+    kick: "piano2*4 four*4 piano*2", kickSound: "kdeep*7 k909tight*2", clap: "rimpiano*5 rimclave*3 rimthree*2", clapSound: "rimlinn*4 rim909*3 rim808*2",
+    hats: "offghost*3 brush*3 off*2", hatKit: "808*4 78*2 909*2", open: "none*5 last", ride: 0.1, shaker: 0,
+    perc: "yanos*6 yanos2*6 bongos*2", bass: "log4*4 log1*4 log3*3 deep2*2", bassSound: "logdrum*6 round*3 upright*2",
+    keys: "deep3*3 lazy2*3 deep*3 piano4*2", keySound: "rhodes*7 vibes*2 pianohouse*3 felt*2", lead: "motif*6 bells*2 chop*2", leadSound: "rhodeslead*4 nylon*3 whistle*3 vibeslead*2 oohs*2",
+    air: "airstrings*3 airhalo*2 rain vinyl*2", form: "journey*4 slow*4", pump: [0.18, 0.6], space: { room: 1.3, hall: 5, tone: 5000, shimmer: 0.05 },
+    feel: feel(0.44, 0.62, 0.52, 0.72, 0.64, 0.14, 0.2), mix: { keys: 2, perc: 4, bass: 0.5 }, voices: 4, words: "private-school jazzy soulful smooth deep elegant romantic chill relaxed warm saxophone kelvin_momo sunday lounge",
+  },
+  sgija: {
+    genre: "amapiano", name: "Sgija", blurb: "Dark, stripped down and all about the log drum",
+    bpm: [112, 117], swing: [0.04, 0.14], scales: "phrygian*4 minor*5", chords: "still*5 stillnine*2 neaplong*2 power*2",
+    kick: "piano*5 four*4", kickSound: "k909tight*4 k909*3 k808tight*2", clap: "rimpiano*4 rimthree*4 two4", clapSound: "rim909*4 rim808*4",
+    hats: "off*4 offghost*3 broken*2", hatKit: "909*5 808*2", open: "none*4 two*2", ride: 0, shaker: 0,
+    perc: "yanos*7 yanos2*3 euclid*3 toms2*2", bass: "log2*6 log1*4 log3*3", bassSound: "logdark*7 logdrum*3",
+    keys: "none*2 dub2*3 single*3 hold*2", keySound: "dubchord*3 haze*3 hollowstab*2 organ90", lead: "call*4 seq*3 chop*3 none*2", leadSound: "whistle*2 siren*2 bleep*2 vox*3 fmwood*2",
+    air: "airbowed*3 space*2 hum*2", form: "tunnel*4 club*4", pump: [0.3, 0.55], space: { room: 1, hall: 4.2, tone: 4600, shimmer: 0 },
+    feel: feel(0.7, 0.26, 0.62, 0.62, 0.48, 0.52, 0.42), mix: { bass: 1, perc: 4 }, voices: 3, words: "sgija dark hard heavy minimal raw warehouse quantum bacardi tribal busta_929",
+  },
 };
 
 /** Which drum machine sounds make up a hat kit. */
@@ -471,7 +615,7 @@ export function weights(text: string): Record<string, number> {
 export function styleTitle(id: string): string {
   const s = STYLES[id];
   if (!s) return id;
-  return /house|techno|ambient|garage|touch/i.test(s.name) ? s.name : `${s.name} ${GENRE_NAMES[s.genre]}`;
+  return /house|techno|ambient|garage|touch|jungle|trance|amapiano/i.test(s.name) ? s.name : `${s.name} ${GENRE_NAMES[s.genre]}`;
 }
 
 export const stylesOf = (genre: Genre) => Object.keys(STYLES).filter((id) => STYLES[id].genre === genre);

@@ -2,21 +2,28 @@
 import { app } from "../app/app.ts";
 import { inClaude } from "../app/claude.ts";
 import { shelf } from "../app/shelf.ts";
+import { packSong } from "../brain/carry.ts";
 import { songCode } from "../brain/code.ts";
 import { layerId } from "../brain/parts.ts";
+import { NAME, SITE } from "../name.ts";
 import { EXPORTS } from "../save/exports.ts";
 import type { Export } from "../save/exports.ts";
-import { copyText, fileName, offer, sizeText, strudelLink } from "../save/files.ts";
+import { copyText, fileName, offer, offerLink, sizeText, strudelLink } from "../save/files.ts";
 import type { Offered } from "../save/files.ts";
 import { songBars } from "../types.ts";
 import type { Song } from "../types.ts";
 import type { Windshield } from "../pictures/windshield.ts";
+import { canFilm } from "../save/clip.ts";
+import { openClip } from "./clip-view.ts";
 import { button, h, icon, iconButton } from "./dom.ts";
 import { overlay } from "./parts.ts";
 import { clock, songLine } from "./words.ts";
 
 const when = (t: number) => new Date(t).toLocaleDateString("en", { month: "short", day: "numeric" });
 const link = (label: string, href: string) => h("a", { href, target: "_blank", rel: "noopener" }, label);
+
+/** Letters in a link that every chat app should let through. */
+const LONG = 8000;
 
 /** Only one file is made at a time. It goes on while the menu is closed. */
 let job: { id: string; at: number; stop: AbortController; file?: { data: Blob; name: string } } | null = null;
@@ -33,6 +40,15 @@ export function openMenu(glass: Windshield) {
     o.redraw();
   };
 
+  const send = async () => {
+    const packed = await packSong(app.song).catch(() => null);
+    if (!packed) return app.say("This song has something in it that a link cannot carry.", { bad: true });
+    const { hash, left } = packed, url = (inClaude || import.meta.env.DEV ? SITE : `${location.origin}/`) + hash;
+    const { text, bad, done } = await offerLink(url, `${app.song.name} · ${NAME}`);
+    const but = left ? "Recorded sounds stay on this device, so they are not in it." : url.length > LONG ? "It is long, because of what was played on the pads. Some chat apps cut such links." : "";
+    app.say(done && but ? `${text} ${but}` : text, { bad, stay: !!but });
+  };
+
   const mine = () => {
     const name = h("input", {
       type: "text", value: app.song.name, maxlength: 40, "aria-label": "Name of this song", enterkeyhint: "done", autocomplete: "off",
@@ -42,7 +58,7 @@ export function openMenu(glass: Windshield) {
     const known = shelf.has(app.song.id);
     return h("section", null, h("h3", null, "This song"),
       h("div", { class: "wish" }, name, button("Save", () => keep(app.song), { class: "hot" })),
-      known && h("div", { class: "row even" }, button("Save as a copy", () => {
+      h("div", { class: "row even" }, button("Send a link", () => void send(), { title: "The whole song with all your changes, in one link" }), known && button("Save as a copy", () => {
         const copy = { ...app.song, id: `s${layerId()}${Date.now().toString(36)}`, name: `${app.song.name} 2` };
         app.edit(copy, { mixer: true });
         keep(copy);
@@ -114,7 +130,13 @@ export function openMenu(glass: Windshield) {
     }
     return b;
   };
+  const clipRow = () => {
+    const b = button("", () => openClip(glass), { class: "file-row", disabled: job !== null && !job.file });
+    b.append(icon("play"), h("b", null, "Clip for Reels and TikTok"), h("small", null, "The best 15 seconds as a tall video"));
+    return b;
+  };
   const files = () => h("section", null, h("h3", null, "Take it with you"),
+    canFilm() && glass.works && clipRow(),
     ...EXPORTS.map(exportRow),
     h("div", { class: "row even" },
       button("Copy the code", async () => app.say((await copyText(songCode(app.song))) ? "Strudel code copied." : "Copying is blocked here.")),

@@ -4,7 +4,7 @@ import { CHOPS, TURNS } from "../engine/touches.ts";
 import type { TouchFx } from "../engine/touches.ts";
 import { feed } from "./feed.ts";
 import type { Field } from "./pen.ts";
-import { all, grid, paintField } from "./scene.ts";
+import { all, club, grid, hard, paintField, soft } from "./scene.ts";
 import type { Panel, Scene } from "./scene.ts";
 
 /** Steps that a picture looks back. */
@@ -282,13 +282,13 @@ export const CHAINS: Panel[] = [
     make: (dice) => draw(CATHEDRAL, "vault", 0, dice.between(0, 9), (step, { a, on }) => drums(step) * (1 - on) + chopped(a, step) * on),
   },
   {
-    id: "prism", bleed: true, name: "Prism", likes: ["techno", "house", "garage"], tag: () => "5 bands, 5 gates",
+    id: "prism", bleed: true, name: "Prism", likes: club, tag: () => "5 bands, 5 gates",
     make: (dice) => draw(PRISM, "prism", 0, dice.between(0, 9), drums, ({ a }) => { const { every, by, wide } = TURNS[a]; return [every, by, wide]; }),
   },
-  { id: "hole", bleed: true, name: "Black hole", likes: ["ambient", "techno", "garage"], tag: () => "echo, hall, squeeze", make: (dice) => draw(HOLE, "hole", 4, dice.between(0, 9)) },
-  { id: "spiral", bleed: true, name: "Spiral tower", likes: ["house", "ambient", "lofi"], tag: () => "echo, pitch, gate", make: (dice) => draw(SPIRAL, "climb", 12, dice.between(0, 9)) },
+  { id: "hole", bleed: true, name: "Black hole", likes: [...hard, "ambient"], tag: () => "echo, hall, squeeze", make: (dice) => draw(HOLE, "hole", 4, dice.between(0, 9)) },
+  { id: "spiral", bleed: true, name: "Spiral tower", likes: soft, tag: () => "echo, pitch, gate", make: (dice) => draw(SPIRAL, "climb", 12, dice.between(0, 9)) },
   {
-    id: "glass", bleed: true, name: "Broken glass", likes: ["techno", "house", "garage"], tag: () => "hall, squeeze, gate",
+    id: "glass", bleed: true, name: "Broken glass", likes: club, tag: () => "hall, squeeze, gate",
     make: (dice) => {
       const last = hits();
       let burst = 0;
@@ -301,7 +301,7 @@ export const CHAINS: Panel[] = [
     },
   },
   {
-    id: "lights", bleed: true, name: "Northern lights", likes: ["ambient", "house", "lofi"], tag: () => "backwards, hall, swell",
+    id: "lights", bleed: true, name: "Northern lights", likes: soft, tag: () => "backwards, hall, swell",
     make: (dice) => draw(LIGHTS, "tide", 16, dice.between(0, 9), drums, ({ a, on }) => [0, swell(16) * 0.4 * (1 - on) + swell(a) * on]),
   },
 ];

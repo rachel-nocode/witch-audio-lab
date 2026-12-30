@@ -13,7 +13,7 @@ import { BANDS, PAST, WAVE, feed } from "./feed.ts";
 import type { Mark } from "./feed.ts";
 import { HEAT, cords } from "./pads.ts";
 import type { Field } from "./pen.ts";
-import { PARTS, alive, all, grid, paintField, played } from "./scene.ts";
+import { PARTS, alive, all, beats, club, grid, hard, paintField, played, soft } from "./scene.ts";
 import type { Colors, Panel, Spot, Spots } from "./scene.ts";
 
 const TAU = Math.PI * 2;
@@ -196,7 +196,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "clock", name: "Step clock", likes: ["techno", "house", "garage"], tag: () => `${pad((Math.floor(feed.step) % 16) + 1)}/16`,
+    id: "clock", name: "Step clock", likes: club, tag: () => `${pad((Math.floor(feed.step) % 16) + 1)}/16`,
     make: () => (s) => {
       const { pen, w, h, c, finger } = s, { a: long, b: lift } = played(finger), { on } = finger, R = Math.min(w, h) * 0.47;
       // The piece that comes again and again is pulled out of the clock, and the hand stays in it.
@@ -243,7 +243,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "wheel", name: "Key wheel", likes: ["house", "ambient", "lofi"], tag: () => feed.chord?.name ?? "",
+    id: "wheel", name: "Key wheel", likes: soft, tag: () => feed.chord?.name ?? "",
     make: () => (s) => {
       const { pen, w, h, c, u, finger } = s, R = Math.min(w, h) * 0.41, cx = w / 2, cy = h / 2, { song, chord } = feed;
       const lit = sounding(), names = notesIn(song.root, song.scale), inScale = new Set(SCALES[song.scale].steps.map((x) => (x + song.root) % 12)), at = (pc: number) => ((((pc - song.root) * 7) % 12) + 12) % 12;
@@ -306,7 +306,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "heat", name: "Heat", likes: ["techno", "house", "garage"], tag: () => "32 Hz – 14 kHz",
+    id: "heat", name: "Heat", likes: club, tag: () => "32 Hz – 14 kHz",
     make: () => {
       const { rows, cols } = PAST, past = new Float32Array(rows * cols);
       let at = 0, old = 0;
@@ -356,7 +356,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "ticket", name: "Ticket", likes: ["techno", "house", "garage", "lofi"], tag: () => `no. ${pad(feed.song.seed, 6)}`,
+    id: "ticket", name: "Ticket", likes: beats, tag: () => `no. ${pad(feed.song.seed, 6)}`,
     make: () => (s) => {
       const { pen, w, h, c, u, finger } = s, { a: rhythm, b: deep } = played(finger), { song } = feed, foot = u * 3.1, tall = h - foot, steps = 48, sw = w / steps, now = Math.floor(feed.step);
       for (let k = 0; k < steps; k++) {
@@ -385,7 +385,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "rosette", name: "Rosette", likes: ["house", "ambient", "lofi"], tag: () => `${feed.chord?.notes.length ?? 0} petals`,
+    id: "rosette", name: "Rosette", likes: soft, tag: () => `${feed.chord?.notes.length ?? 0} petals`,
     make: (dice) => {
       const fold = dice.pick([5, 6, 7, 8]), twist = dice.between(-1, 1);
       let wind = 0;
@@ -410,10 +410,10 @@ export const PANELS: Panel[] = [
       };
     },
   },
-  { id: "ripples", bleed: true, name: "Interference", likes: ["techno", "ambient"], tag: () => `${feed.chord?.name ?? ""}`, make: (dice) => { const seed = dice.between(0, 6); return (s) => paintField(s, RIPPLES, seed); } },
-  { id: "liquid", bleed: true, name: "Slow liquid", likes: ["ambient", "house", "garage", "lofi"], tag: () => (feed.energy > 0.5 ? "boiling" : "still"), make: (dice) => { const seed = dice.between(0, 40); return (s) => paintField(s, LIQUID, seed); } },
+  { id: "ripples", bleed: true, name: "Interference", likes: ["techno", "ambient", "trance"], tag: () => `${feed.chord?.name ?? ""}`, make: (dice) => { const seed = dice.between(0, 6); return (s) => paintField(s, RIPPLES, seed); } },
+  { id: "liquid", bleed: true, name: "Slow liquid", likes: all.filter((genre) => genre !== "techno"), tag: () => (feed.energy > 0.5 ? "boiling" : "still"), make: (dice) => { const seed = dice.between(0, 40); return (s) => paintField(s, LIQUID, seed); } },
   {
-    id: "board", name: "Pattern board", likes: ["techno", "house", "garage"], tag: () => `bar ${feed.cycle + 1}`,
+    id: "board", name: "Pattern board", likes: club, tag: () => `bar ${feed.cycle + 1}`,
     make: () => (s) => {
       const { pen, w, h, c, u, finger } = s, how = finger.held ? finger.play.vary : undefined, left = w > 170 ? u * 3.2 : 0, cols = w > 300 ? 32 : 16, cw = (w - left) / cols, rh = h / PARTS, from = Math.floor(feed.bar / (cols / 16)) * (cols / 16), now = Math.floor(feed.step) - from * 16;
       const size = Math.min(cw, rh) * 0.42;
@@ -437,7 +437,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "skyline", bleed: true, name: "Skyline", likes: ["house", "techno", "garage", "lofi"], tag: () => `${feed.song.sections.length - feed.sectionIndex} to go`,
+    id: "skyline", bleed: true, name: "Skyline", likes: beats, tag: () => `${feed.song.sections.length - feed.sectionIndex} to go`,
     make: (dice) => {
       const seed = dice.between(1, 90);
       return (s) => {
@@ -465,7 +465,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "tunnel", bleed: true, name: "Hex tunnel", likes: ["techno", "garage"], tag: () => `${feed.cycle % 8 + 1}/8`,
+    id: "tunnel", bleed: true, name: "Hex tunnel", likes: hard, tag: () => `${feed.cycle % 8 + 1}/8`,
     make: (dice) => {
       const turn = dice.between(-0.35, 0.35);
       const rings: { born: number; i: number; v: number }[] = [];
@@ -499,7 +499,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "strings", name: "Strings", likes: ["ambient", "house", "lofi"], tag: () => `${[...feed.pulse].filter((x) => x > 0.2).length} ringing`,
+    id: "strings", name: "Strings", likes: soft, tag: () => `${[...feed.pulse].filter((x) => x > 0.2).length} ringing`,
     make: () => {
       /** How much each string still swings from the finger, and the one that it touches. */
       const swing = new Float32Array(CORDS);
@@ -580,7 +580,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "orbits", name: "Orbits", likes: ["ambient", "techno"], tag: () => { const n = new Set(TRACKS.flatMap((id) => feed.song.tracks[id].layers.map((l) => l.steps))).size; return `${n} loop length${n > 1 ? "s" : ""}`; },
+    id: "orbits", name: "Orbits", likes: ["ambient", "techno", "trance"], tag: () => { const n = new Set(TRACKS.flatMap((id) => feed.song.tracks[id].layers.map((l) => l.steps))).size; return `${n} loop length${n > 1 ? "s" : ""}`; },
     make: () => (s) => {
       const { pen, w, h, c, u, finger } = s, { a: long, b: far } = played(finger), wide = clamp(w / h, 0.7, 1.7);
       // The finger swings the whole system round your head: left, near, right, away.
@@ -720,7 +720,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "pond", bleed: true, name: "Pond", likes: ["ambient", "house", "lofi"], tag: () => `${feed.marks.filter((m) => feed.now - m.t < 3).length} drops`,
+    id: "pond", bleed: true, name: "Pond", likes: soft, tag: () => `${feed.marks.filter((m) => feed.now - m.t < 3).length} drops`,
     make: () => {
       /** The water has a clock of its own, which stands still in the ice. */
       const fell = new WeakMap<Mark, number>();
@@ -758,7 +758,7 @@ export const PANELS: Panel[] = [
     },
   },
   {
-    id: "loom", name: "Loom", likes: ["house", "techno", "garage"], tag: () => `row ${Math.floor(feed.step)}`,
+    id: "loom", name: "Loom", likes: club, tag: () => `row ${Math.floor(feed.step)}`,
     make: () => (s) => {
       const { pen, w, h, c, finger } = s, how = finger.held ? finger.play.vary : undefined, late = how?.way === "weave" ? how.swing * finger.on : 0, threads = PARTS * 3, tw = w / threads, rh = Math.max(4, h / 30), rows = Math.ceil(h / rh) + 1, now = Math.floor(feed.step), slide = fract(feed.step) * rh;
       for (let r = 0; r < rows; r++) {

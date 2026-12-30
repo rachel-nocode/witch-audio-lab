@@ -16,7 +16,7 @@ const numbers = Rajdhani({
 export const metadata: Metadata = {
   title: "witch.audio",
   description:
-    "A pocket studio for techno, house, UK garage, lofi and ambient, and its plugins.",
+    "A pocket studio for techno, house, UK garage, jungle, drum and bass, trance, amapiano, lofi and ambient, and its plugins.",
   robots: { index: false, follow: false },
 };
 

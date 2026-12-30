@@ -44,6 +44,18 @@ export const PALETTES: Palette[] = [
   make("glacier", "Glacier", "ambient", "0d1114 eef5f8 23506b 4487a8 9ad8ef 353e45 86929a ff7a59 dfe8c8"),
   make("moss", "Moss", "ambient", "0e110e eff3e8 32532f 5c8a4c abd986 373d34 8a917f f2703f e8dfa4"),
   make("dusk", "Dusk", "ambient", "0f0f16 efeff8 34367a 5f63c0 a9adff 383949 8b8ca0 ff6b6b f5d5a8"),
+  make("canopy", "Canopy", "jungle", "0b120d eff6ea 1d5a2a 3d9a45 93e383 333d34 86957f ff6a2a f2df7a"),
+  make("ragga", "Soundclash", "jungle", "13110b f7f2e0 5e5210 b39a1c ffe04d 3e3a2e 968e76 f23c2e 7fe08a"),
+  make("heatwave", "Heatwave", "jungle", "140f0c faeee4 7a3a1c c4692f ffab6b 423833 9c8b80 ff3f5a c9ec8c"),
+  make("liquid", "Liquid", "dnb", "0a1215 e9f6f8 125a68 1f98ab 74e2ee 323f43 82959a ff5a4a f4e0a0"),
+  make("titanium", "Titanium", "dnb", "101214 f0f3f5 3f4f5c 71899b bdd2e2 383c40 8d9499 ff4a1c d8f06a"),
+  make("ultraviolet", "Ultraviolet", "dnb", "100d18 f1edfb 41288c 7450e0 b49cff 3a3548 8f88a4 ff4f64 a8f0d4"),
+  make("stratos", "Stratos", "trance", "0b1020 ebf1ff 24489c 3f7af0 8fbcff 333c54 8490ae ff5f8a ffe9a0"),
+  make("laser", "Laser", "trance", "0c1213 eafaf5 0f6458 14ab92 6ff5d6 33403f 82988f ff3f7f f6f08a"),
+  make("magenta", "Sunrise", "trance", "150d13 fceef5 85245e cf3f92 ff93c8 443540 a0899a ff7a35 ffe59a"),
+  make("jacaranda", "Jacaranda", "amapiano", "110f17 f3effa 4c3a86 7f66c8 c3b0ff 3b374a 918ba4 ff7043 ffd98a"),
+  make("veld", "Veld", "amapiano", "13100b f8f0e0 6e4c16 b58228 f7c566 403829 988b74 f4502f 9ddfc0"),
+  make("braai", "Embers and smoke", "amapiano", "131010 f8eeea 763022 bb5a3f f79c7b 40373a 98898a ff5a22 b8dff0"),
   make("cyanotype", "Cyanotype", "ambient techno", "0a1a33 eaf2ff 1f4f94 3f83d6 9cc8ff 26406b 7f9bc4 ffcf3f f4f7ff"),
 ];
 

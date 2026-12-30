@@ -21,6 +21,8 @@ export const PROGRESSIONS = {
   andalus: "0:tri*1 6:tri*1 5:tri*1 6:tri*1",
   epic: "0:add9*2 5:tri*2 2:tri*2 6:tri*2",
   epicshort: "0:add9*1 5:tri*1 2:tri*1 6:tri*1",
+  hands: "5:tri*1 6:tri*1 4:7*1 0:add9*1",
+  rush: "0:add9*1 6:tri*1 5:7*1 6:tri*1",
   lift: "5:7*2 6:tri*2 0:add9*4",
   yearn: "0:add9*2 2:7*2 5:7*2 4:7*2",
   fall: "0:add9*2 6:add9*2 3:7*2 5:7*2",

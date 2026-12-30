@@ -23,6 +23,22 @@ const WORDS: Record<Genre, [string[], string[]]> = {
     ["Glass", "Salt", "Distant", "Pale", "Morning", "Frozen", "Quiet", "Lunar", "Moss", "Winter", "Open", "Half", "Tidal", "Northern", "Weightless", "Paper", "Low", "Faded", "First", "Deep"],
     ["Harbor", "Meadow", "Lantern", "Snow", "Shore", "Atlas", "Field", "Aurora", "Window", "Lake", "Orchard", "Horizon", "Feather", "Observatory", "Valley", "Lighthouse", "Cloud", "Breath", "Glacier", "Rain"],
   ],
+  jungle: [
+    ["Concrete", "Tropic", "Ruff", "Golden", "Humid", "Rewind", "Steel", "Wild", "Pressure", "Echo", "Dread", "Neon", "Ragged", "Hidden", "Ninety", "Thunder"],
+    ["Canopy", "Amen", "Vine", "Panther", "Soundboy", "Monsoon", "Dubplate", "Rooftop", "Drummer", "Territory", "Tape", "Machete", "Heatwave", "Ritual", "Warehouse", "Parrot"]
+  ],
+  dnb: [
+    ["Liquid", "Carbon", "Rapid", "Silver", "Hollow", "Turbo", "Cobalt", "Razor", "Night", "Solar", "Static", "Velvet", "Outer", "Rolling", "Cold", "Binary"],
+    ["Roller", "Motorway", "Current", "Machine", "Gravity", "Signal", "Bridge", "Overpass", "Vapour", "Reactor", "Skyline", "Undertow", "Module", "Horizon", "Pistons", "Exit"]
+  ],
+  trance: [
+    ["Solar", "Endless", "Crystal", "Sunrise", "Higher", "Infinite", "Ocean", "Aurora", "Silver", "Electric", "Seventh", "Distant", "Golden", "Weightless", "Radiant", "Summer"],
+    ["Horizon", "Skies", "Ascent", "Memory", "Arrival", "Lights", "Altitude", "Tomorrow", "Island", "Orbit", "Heartbeat", "Halo", "Gateway", "Comet", "Embrace", "Dawn"]
+  ],
+  amapiano: [
+    ["Sunday", "Golden", "Slow", "Pretoria", "Late", "Sweet", "Dusty", "Backyard", "Amber", "Velvet", "Township", "Easy", "Summer", "Blue", "Midnight", "Smooth"],
+    ["Shaker", "Groove", "Braai", "Veranda", "Taxi", "Sunset", "Log", "Piano", "Lounge", "Avenue", "Cooler", "Jacaranda", "Smoke", "Whistle", "Street", "Weekend"]
+  ],
 };
 
 export function nameSong(genre: Genre, dice: Dice): string {
