@@ -6,6 +6,7 @@ import { engine } from "../engine/engine.ts";
 import { fileName, offer } from "../save/files.ts";
 import { recorder } from "../save/recorder.ts";
 import { feed } from "../pictures/feed.ts";
+import { chainButtons } from "./chain-buttons.ts";
 import { button, clamp, drag, h } from "./dom.ts";
 import { onFrame } from "./frame.ts";
 import { fxPads } from "./fx-pads.ts";
@@ -135,5 +136,5 @@ export function jamView(): HTMLElement {
   });
   return h("div", { class: "view jam" }, h("div", { class: "row even" }, performButton(), undoMove()), pad, fxPads(),
     h("div", { class: "row even" }, jump("To the break", nextOf("break", "still")), jump("Build up", nextOf("build", "lift")), jump("To the drop", nextOf("drop"))),
-    h("div", { class: "row even" }, keep, repeatButton("Repeat")), h("div", { class: "row even" }, rec, save, discard), moveList());
+    h("div", { class: "row even" }, keep, repeatButton("Repeat")), h("div", { class: "row even" }, rec, save, discard), chainButtons(), moveList());
 }

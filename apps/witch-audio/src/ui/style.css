@@ -331,6 +331,9 @@ option { background: var(--ground); color: var(--ink); }
 .xy span { position: absolute; top: 5px; left: 8px; font-size: 11px; color: var(--grey); pointer-events: none; }
 .xy span + span { left: auto; right: 8px; }
 .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.chains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.chains p { grid-column: 1 / -1; margin: 2px 0 0; color: var(--grey); font-size: 12px; }
+.chains button { min-height: 44px; padding: 0 2px; }
 .pads button { min-height: 50px; padding: 0 2px; touch-action: none; }
 .pads button.down { --tick: var(--hot); --fill: var(--hot); color: var(--ground); }
 /* The performance mode, and what was played in it. */

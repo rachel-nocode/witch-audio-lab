@@ -4,7 +4,7 @@ import { hands } from "../app/hands.ts";
 import { shelf } from "../app/shelf.ts";
 import { engine } from "../engine/engine.ts";
 import { feed } from "../pictures/feed.ts";
-import type { Panel } from "../pictures/panels.ts";
+import type { Panel } from "../pictures/scene.ts";
 import type { Windshield } from "../pictures/windshield.ts";
 import { clamp, drag, h, svg } from "./dom.ts";
 import type { Drag } from "./dom.ts";

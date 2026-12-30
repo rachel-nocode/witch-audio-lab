@@ -1,166 +1,14 @@
 /// <reference path="./worklet-env.d.ts" />
 // What a finger on a picture does to the whole mix. Every effect has two controls, one for each
 // direction of the finger. It runs on the audio thread, after the held effects of hand.ts.
+// The ones that are made of several stages in a row are in chains.ts.
+import { Climb, Hole, Prism, Smash, Tide, Vault } from "./chains.ts";
 import { BLOCK, DjFilter, ECHO_MAX, Echo, SR, Sweep, TINY, clamp, onePole, soft, weigh } from "./hand.ts";
 import { Tank } from "./tank.ts";
-import { CHOPS, CORDS, JUMPS, OPEN, PLUCKS } from "./touches.ts";
+import { EARLY, EASE, Even, FEED_L, FEED_R, Head, IN_L, IN_R, KEEP, MUSIC, SEAM, SNAP, SUB, TAPE, TAU, Tape, WET_L, WET_R, chopOpen, feed, fresh, hzOf, mod, noise, scale } from "./touch-kit.ts";
+import type { Effect, Grip } from "./touch-kit.ts";
+import { CORDS, JUMPS, PLUCKS } from "./touches.ts";
 import type { TouchFx } from "./touches.ts";
-
-const TAU = 2 * Math.PI;
-const mod = (x: number, m: number) => ((x % m) + m) % m;
-const hzOf = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-const noise = () => Math.random() * 2 - 1;
-const scale = (l: Float32Array, r: Float32Array, gain: number) => { for (let n = 0; n < BLOCK; n++) { l[n] *= gain; r[n] *= gain; } };
-
-/** How a finger holds an effect. */
-interface Grip {
-  fx: TouchFx;
-  effect: Effect;
-  held: boolean;
-  /** Fades the effect in and out. */
-  mix: number;
-  /** The two controls. They glide to where the finger is. */
-  a: number;
-  b: number;
-  goalA: number;
-  goalB: number;
-  notes: number[];
-  /** Frames since the finger came down. */
-  since: number;
-  /** The frame where this block starts, where the bar started, and how many frames a sixteenth has. */
-  now: number;
-  bar: number;
-  sixteenth: number;
-  /** The peaks of the mix, and how loud it is on average, as ears hear it. */
-  top: number;
-  loud: number;
-  /** Lets some of a sound into the hall. */
-  pour: (l: Float32Array, r: Float32Array, amount: number) => void;
-}
-
-interface Effect {
-  /** Seconds until it is gone when the finger lets go. */
-  out?: number;
-  /** A finger comes down. */
-  start?: (g: Grip) => void;
-  /** Turns the sound into what the finger wants. */
-  play?: (l: Float32Array, r: Float32Array, g: Grip) => void;
-  /** Adds what rings on by itself, with or without a finger. Says whether there is still something. */
-  ring?: (l: Float32Array, r: Float32Array, g: Grip) => boolean;
-}
-
-/** The mix as it came in, for what an effect takes in while it rings. */
-const IN_L = new Float32Array(BLOCK), IN_R = new Float32Array(BLOCK);
-const WET_L = new Float32Array(BLOCK), WET_R = new Float32Array(BLOCK);
-const FEED_L = new Float32Array(BLOCK), FEED_R = new Float32Array(BLOCK);
-
-/** Prepares what goes into an echo or a string while the finger is there. */
-const feed = (amount: number) => { for (let n = 0; n < BLOCK; n++) { FEED_L[n] = IN_L[n] * amount; FEED_R[n] = IN_R[n] * amount; } };
-
-/** Keeps what an effect makes about as loud as what came in. */
-class Even {
-  private readonly ears = [new Float32Array(4), new Float32Array(4)];
-  private readonly sum = [0, 0];
-  private gain = 1;
-
-  start() {
-    this.sum.fill(0);
-    this.gain = 0;
-  }
-
-  /** `more` is a factor on top. The level is never raised further than by `most`. */
-  run(l: Float32Array, r: Float32Array, more = 1, most = 4) {
-    const { ears, sum } = this;
-    sum[0] += (weigh(IN_L, IN_R, ears[0]) - sum[0]) * 0.02;
-    sum[1] += (weigh(l, r, ears[1]) - sum[1]) * 0.02;
-    const goal = Math.min(most, more * Math.sqrt((sum[0] + 1e-9) / (sum[1] + 1e-9)));
-    this.gain ||= goal;
-    const step = (goal - this.gain) / BLOCK;
-    for (let n = 0; n < BLOCK; n++) {
-      this.gain += step;
-      l[n] *= this.gain;
-      r[n] *= this.gain;
-    }
-  }
-}
-
-// ---------------------------------------------------------------- memory
-
-/** The last seconds of a sound, by frame number. */
-class Tape {
-  readonly l: Float32Array;
-  readonly r: Float32Array;
-  private readonly mask: number;
-
-  /** `size` is a power of two. */
-  constructor(size: number) {
-    this.l = new Float32Array(size);
-    this.r = new Float32Array(size);
-    this.mask = size - 1;
-  }
-
-  write(l: Float32Array, r: Float32Array, now: number) {
-    for (let n = 0; n < BLOCK; n++) {
-      const at = (now + n) & this.mask;
-      this.l[at] = l[n];
-      this.r[at] = r[n];
-    }
-  }
-
-  read(side: Float32Array, frame: number) {
-    const i = Math.floor(frame), x = side[i & this.mask];
-    return x + (side[(i + 1) & this.mask] - x) * (frame - i);
-  }
-}
-
-/** The mix, about 11 s of it at 48 kHz, and the tuned parts alone. */
-const TAPE = 1 << 19, MUSIC = 1 << 17;
-/** Nothing older than this is played, because it is about to be written over. */
-const KEEP = TAPE - SR;
-/** A piece starts a little early, so the fade at its beginning is over when the drum comes. */
-const EARLY = Math.round(SR * 0.0015);
-const SEAM = Math.round(SR * 0.002);
-
-/** Plays the tape at any speed. Where it jumps it fades over, so nothing clicks. */
-class Head {
-  at = 0;
-  l = 0;
-  r = 0;
-  private was = 0;
-  private pace = 1;
-  private left = 0;
-  private readonly tape: Tape;
-
-  constructor(tape: Tape) { this.tape = tape; }
-
-  jump(to: number) {
-    if (this.left < SEAM / 2) {
-      this.was = this.at;
-      this.left = SEAM;
-    }
-    this.at = to;
-  }
-
-  /** Reads one frame and moves on. */
-  step(pace: number) {
-    const { tape } = this;
-    this.l = tape.read(tape.l, this.at);
-    this.r = tape.read(tape.r, this.at);
-    if (this.left > 0) {
-      const old = this.left-- / SEAM;
-      this.l += (tape.read(tape.l, this.was) - this.l) * old;
-      this.r += (tape.read(tape.r, this.was) - this.r) * old;
-      this.was += this.pace;
-    } else this.pace = pace;
-    this.at += pace;
-  }
-}
-
-/** Takes a frame that is too old some bars forward. There the song plays much the same. */
-const fresh = (from: number, g: Grip) => {
-  const old = g.now + BLOCK - from - KEEP;
-  return old > 0 ? from + Math.ceil(old / (16 * g.sixteenth)) * 16 * g.sixteenth : from;
-};
 
 // ---------------------------------------------------------------- pieces of time
 
@@ -336,17 +184,14 @@ class Melt implements Effect {
 
 // ---------------------------------------------------------------- rhythm
 
-const SNAP = onePole(260), EASE = onePole(70);
-
 /** Cuts the sound in time. Sideways picks the rhythm, up cuts deeper. */
 class Chop implements Effect {
   private gate = 1;
 
   play(l: Float32Array, r: Float32Array, g: Grip) {
-    const { cut, quick } = CHOPS[clamp(Math.round(g.goalA), 0, CHOPS.length - 1)], shut = 1 - g.b;
+    const shut = 1 - g.b;
     for (let n = 0; n < BLOCK; n++) {
-      const x = (mod(g.now + n + EARLY - g.bar, 16 * g.sixteenth) / g.sixteenth) * quick, i = Math.floor(x);
-      const open = cut[i & 15] !== "." && (cut[(i + 1) & 15] === "-" || x - i < OPEN);
+      const open = chopOpen(g.goalA, g.now + n, g);
       this.gate += ((open ? 1 : shut) - this.gate) * (open ? SNAP : EASE);
       l[n] *= this.gate;
       r[n] *= this.gate;
@@ -435,8 +280,6 @@ class Steps implements Effect {
 }
 
 // ---------------------------------------------------------------- colour
-
-const SUB = onePole(140);
 
 /** A filter behind a hot tube. Sideways closes or thins the sound, up pushes it. */
 class Press implements Effect {
@@ -995,6 +838,12 @@ export class Touch {
       case "ice": return this.ice;
       case "tune": return new Tune();
       case "strum": return new Strum();
+      case "vault": return new Vault();
+      case "prism": return new Prism();
+      case "hole": return new Hole();
+      case "climb": return new Climb();
+      case "smash": return new Smash();
+      case "tide": return new Tide(tape);
     }
   }
 

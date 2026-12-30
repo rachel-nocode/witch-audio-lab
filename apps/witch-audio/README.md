@@ -32,6 +32,7 @@ A finger on the big picture plays the sound, and each picture does something els
 
 - `src/pictures/pads.ts` says what a finger does on each picture, sideways and up. A new picture needs a pad too, the type check asks for it.
 - A pad can do three things: put an effect on the whole mix (`src/engine/touch.ts`), hold single parts back, or change the notes on their way to the sounds (`src/brain/vary.ts`). The song itself stays as it is, unless Perform is on.
+- Six pictures play effect chains: echoes and halls that run into bands, gates and compressors (`src/engine/chains.ts`). `src/pictures/chains.ts` draws them, and buttons on Jam bring them up.
 - `src/ui/play-pad.ts` follows the finger, and `src/ui/gesture.ts` tells a tap, a flick and playing apart.
 - In `src/pictures/panels.ts` each picture answers the finger in its own way.
 

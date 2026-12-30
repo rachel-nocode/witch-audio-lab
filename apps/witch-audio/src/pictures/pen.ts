@@ -110,11 +110,13 @@ export interface FieldInput {
   bands: Float32Array;
   /** Where the eight parts stand, in panel units, for fields that show them. */
   spots?: Float32Array;
+  /** Sixteen more numbers for fields that need them, such as what happened on the last steps. */
+  more?: Float32Array;
 }
 
 const fieldCode = (body: string) => `#version 300 es
 precision highp float;
-uniform vec2 size, from; uniform float time, v[16]; uniform vec3 col[6]; uniform vec2 spot[8]; uniform sampler2D bands; uniform float dpr;
+uniform vec2 size, from; uniform float time, v[16], more[16]; uniform vec3 col[6]; uniform vec2 spot[8]; uniform sampler2D bands; uniform float dpr;
 out vec4 o;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -471,6 +473,7 @@ export class Pen {
     gl.uniform1fv(u("v"), input.v);
     gl.uniform3fv(u("col"), input.colors.flat());
     if (input.spots) gl.uniform2fv(u("spot"), input.spots);
+    if (input.more) gl.uniform1fv(u("more"), input.more);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.bandTex);
     const row = new Uint8Array(64 * 4);

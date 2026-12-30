@@ -1,6 +1,6 @@
 // Every picture is a pad too: what a finger on it does to the music, sideways and up.
 import { inOctave, notesIn, pitchName, SCALES } from "../brain/theory.ts";
-import { CHOPS, CORDS } from "../engine/touches.ts";
+import { CHOPS, CORDS, TURNS } from "../engine/touches.ts";
 import type { Play, TouchFx } from "../engine/touches.ts";
 import { TRACKS, trackIndex } from "../types.ts";
 import type { Chord, Song, TrackId } from "../types.ts";
@@ -28,7 +28,9 @@ export interface Pad {
 
 const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
 /** The one of a list that lies there. */
-const pick = <T>(list: readonly T[], x: number): T => list[clamp(Math.floor(x * list.length), 0, list.length - 1)];
+const pick = <T>(list: readonly T[], x: number): T => list[whole(x, list.length)];
+/** The number of the one that lies there, from 0. */
+const whole = (x: number, count: number) => clamp(Math.floor(x * count), 0, count - 1);
 const percent = (x: number) => `${Math.round(x * 100)}%`;
 const hertz = (hz: number) => (hz >= 1000 ? `${(hz / 1000).toFixed(hz < 9950 ? 1 : 0)} kHz` : `${Math.round(hz / (hz < 100 ? 1 : 10)) * (hz < 100 ? 1 : 10)} Hz`);
 
@@ -105,7 +107,7 @@ export const PADS = {
     },
   },
   count: { names: ["Roll", "Build up"], play: (x, y) => { const a = pick([4, 2, 1, 0.5], x); return effect("build", a, y, long(a)); } },
-  ticket: { names: ["Chop", "Depth"], play: (x, y) => { const a = clamp(Math.floor(x * CHOPS.length), 0, CHOPS.length - 1); return effect("chop", a, y, CHOPS[a].name); } },
+  ticket: { names: ["Chop", "Depth"], play: (x, y) => { const a = whole(x, CHOPS.length); return effect("chop", a, y, CHOPS[a].name); } },
   rosette: { names: ["Speed", "Swirl"], play: (x, y) => effect("phase", x, y, percent(x)) },
   ripples: { names: ["Size", "Flange"], play: (x, y) => effect("flange", x, y, `${(11 * 0.012 ** x).toFixed(1)} ms`) },
   liquid: { names: ["Melt", "Under water"], play: (x, y) => effect("melt", x, y, percent(x)) },
@@ -124,7 +126,7 @@ export const PADS = {
   },
   strings: {
     names: ["Ring", "String"], exact: true,
-    play: (x, y, now) => { const notes = cords(now), b = clamp(Math.floor(y * CORDS), 0, CORDS - 1), { root, scale } = now.song; return effect("strum", x, b, `${(0.35 * 14 ** x).toFixed(1)} s`, pitchName(notes[b], root, scale), notes); },
+    play: (x, y, now) => { const notes = cords(now), b = whole(y, CORDS), { root, scale } = now.song; return effect("strum", x, b, `${(0.35 * 14 ** x).toFixed(1)} s`, pitchName(notes[b], root, scale), notes); },
   },
   map: {
     names: ["Parts", "Range"],
@@ -144,6 +146,13 @@ export const PADS = {
     names: ["Shift", "Swing"],
     play: (x, y) => { const shift = clamp(Math.round((x - 0.5) * 9), -4, 4); return { vary: { way: "weave", shift, swing: y }, says: [`${shift > 0 ? "+" : ""}${shift} step${Math.abs(shift) === 1 ? "" : "s"}`, percent(y)] }; },
   },
+  // The chains: several effects in a row, see engine/chains.ts.
+  cathedral: { names: ["Gate", "Hall"], play: (x, y) => { const a = whole(x, CHOPS.length); return effect("vault", a, y, CHOPS[a].name); } },
+  prism: { names: ["Turns", "Split"], play: (x, y) => { const a = whole(x, TURNS.length); return effect("prism", a, y, TURNS[a].name); } },
+  hole: { names: ["Echo time", "Pull"], play: (x, y) => { const a = pick([2, 3, 4, 6, 8], x); return effect("hole", a, y, long(a)); } },
+  spiral: { names: ["Each pass", "Passes"], play: (x, y) => { const [a, says] = pick([[-12, "Octave down"], [-5, "Fourth down"], [7, "Fifth up"], [12, "Octave up"]] as const, x); return effect("climb", a, y, says); } },
+  glass: { names: ["Gate", "Smash"], play: (x, y) => { const a = pick([0.5, 1, 2, 3, 4], x); return effect("smash", a, y, long(a)); } },
+  lights: { names: ["Swell", "Undertow"], play: (x, y) => { const a = pick([4, 8, 16], x); return effect("tide", a, y, long(a)); } },
 } satisfies Record<string, Pad>;
 
 /** A picture that can be played. */

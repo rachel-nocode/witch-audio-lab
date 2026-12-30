@@ -9,6 +9,7 @@ import type { Sound } from "./desk-rig.ts";
 const WAYS: Record<TouchFx, [a: number, b: number]> = {
   press: [0.8, 0.5], repeats: [3, 0.8], loop: [1, 0.3], slice: [4, 0.4], glitch: [1, 1], tape: [0.5, 0.3], melt: [0.7, 0.6], chop: [2, 1], build: [1, 0.6], steps: [1, 0.8],
   band: [0.3, 0.7], crush: [0.4, 0.6], phase: [0.5, 1], flange: [0.5, 1], spin: [4, 1], far: [0.5, 0.8], ice: [12, 1], tune: [48, 0.7], strum: [0.5, 3],
+  vault: [5, 0.8], prism: [1, 0.8], hole: [3, 0.8], climb: [7, 0.7], smash: [1, 0.8], tide: [4, 0.8],
 };
 const EFFECTS = Object.keys(WAYS) as TouchFx[], NOTES = [41, 48, 53, 56, 60, 65, 68, 72];
 /** At 120 beats a minute a sixteenth lasts an eighth of a second. */
@@ -71,6 +72,30 @@ test("a chop opens on the beat and closes in between", () => {
   for (const beat of [2, 2.5, 3]) assert.ok(loud(x, beat + 0.02, beat + 0.15) > loud(x, beat + 0.26, beat + 0.48) + 40, `at ${beat}`);
 });
 
+test("a chain ends in its gate: the hall is there while it is open, and gone in between", () => {
+  const blip = (t: number) => (t < 1.2 ? tune(t) : 0), vault = take(3, blip, down(1, "vault", [0, 1]));
+  for (const beat of [1.5, 2]) assert.ok(loud(vault, beat + 0.03, beat + 0.15) > loud(vault, beat + 0.32, beat + 0.48) + 25, `at ${beat}`);
+  const smash = take(3, blip, down(1, "smash", [2, 1]));
+  assert.ok(loud(smash, 1.03, 1.2) > loud(smash, 1.35, 1.5) + 25);
+});
+
+test("a hall that waits behind a shut gate is still heard when the gate opens again", () => {
+  // The finger leaves while the gate is shut. It opens again half a second later, when only the hall is left.
+  const x = take(3, (t) => (t < 1.2 ? tune(t) : 0), down(1, "vault", [0, 1]), up(1.35));
+  assert.ok(loud(x, 1.52, 1.65) > -50, `${loud(x, 1.52, 1.65).toFixed(0)} dB`);
+});
+
+test("every pass round the climb is higher than the one before", () => {
+  const x = take(3, (t) => (t > 1.05 && t < 1.3 ? hum(500)(t) : 0), down(1, "climb", [12, 1]));
+  // A pass takes three sixteenths, 0.375 s.
+  for (const [pass, hz] of [[1, 1000], [2, 2000]]) assert.ok(pitch(x, hz, 1.05 + pass * 0.375, 1.3 + pass * 0.375) > pitch(x, hz / 2, 1.05 + pass * 0.375, 1.3 + pass * 0.375) + 10, `pass ${pass}`);
+});
+
+test("the tide swells up to the beat", () => {
+  const x = take(4, tune, down(1, "tide", [8, 1]));
+  assert.ok(loud(x, 2.85, 2.98) > loud(x, 2.4, 2.6) + 3);
+});
+
 test("strings and the tuned echo ring at the note that they show", () => {
   const string = take(3, hum(3000), down(1, "strum", [0.8, 4])), tuned = take(3, tune, down(1, "tune", [47, 1]));
   for (const [name, x, note] of [["string", string, NOTES[4]], ["tuned echo", tuned, 47]] as const) {
@@ -107,7 +132,7 @@ test("a new start lets go of everything", () => {
 test("no effect brings back what sounded before a new start", () => {
   const before = (t: number) => (t < 1 ? tune(t) : 0);
   const again = (fx: TouchFx, ...first: DeskIn[]) => loud(play(2, keys(before), [grid], false, { at: 1.1, list: [...first, down(1.2, fx)] }), 1.3, 2);
-  for (const fx of ["slice", "ice"] as const) {
+  for (const fx of ["slice", "ice", "tide"] as const) {
     assert.ok(again(fx) > -60, `${fx} has nothing to bring back`);
     assert.ok(again(fx, { type: "panic" }) < -90, `${fx} brings it back`);
   }

@@ -12,7 +12,7 @@ import { feed } from "./feed.ts";
 import { PADS } from "./pads.ts";
 import type { Pad } from "./pads.ts";
 import { PANELS } from "./panels.ts";
-import type { Colors, Finger, Panel, Spot, Spots } from "./panels.ts";
+import type { Colors, Finger, Panel, Spot, Spots } from "./scene.ts";
 import { Pen } from "./pen.ts";
 import type { Rect } from "./pen.ts";
 import { viewsOf } from "./views.ts";
@@ -147,8 +147,13 @@ export class Windshield {
   /** Shows the next or the previous picture that fits. */
   flip(by: number) {
     const all = this.fitting, at = all.indexOf(this.panel ?? all[0]);
-    this.picked = all[(at + by + all.length) % all.length];
-    this.turn(this.picked);
+    this.pick(all[(at + by + all.length) % all.length]);
+  }
+
+  /** Brings up a certain picture. It stays until another song comes on. */
+  pick(panel: Panel) {
+    this.picked = panel;
+    this.turn(panel);
   }
 
   frame(ms: number, signed = false) {
