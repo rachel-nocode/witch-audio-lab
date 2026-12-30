@@ -43,7 +43,7 @@ const layer = shape<Layer>({
   id, voice: oneOf(Object.keys(VOICES)), steps: whole(1, LONGEST),
   hits: listOf(shape<Hit>({ s: step, v: number(0, 2), r: maybe(whole(1, 16)) }), LONGEST),
   notes: listOf(shape<Note>({ s: step, d: whole(1, LONGEST), p: whole(-60, 60), a: maybe(whole(-12, 12)), v: number(0, 2), g: maybe(flag) }), LONGEST * 4),
-  oct: whole(-1, 9), level: number(0, 4), on: flag, hushed: maybe(yes),
+  oct: whole(-1, 9), level: number(0, 4), on: flag, hushed: maybe(yes), tapped: maybe(yes),
   // Only layers from plugins have settings of their own, and those stay behind.
   fx: { maybe: () => ({}) },
   vary: listOf(share, 8),

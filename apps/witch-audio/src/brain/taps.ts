@@ -20,10 +20,10 @@ const withHit = (hits: Hit[], hit: Hit): Hit[] => [...hits.filter((h) => h.s !==
 
 const change = (song: Song, id: TrackId, part: Partial<Track>): Song => ({ ...song, tracks: { ...song.tracks, [id]: { ...song.tracks[id], ...part } } });
 
-/** Keeps a tap in the song. `layer` is the one for taps, which joins the part with its first hit. The part is heard in section `here`, and locked, so that a new song keeps it. */
+/** Keeps a tap in the song. `layer` is a fresh one for taps, which joins the part with its first hit. The part is heard in section `here`, and locked, so that a new song keeps it. */
 export function tapIn(song: Song, id: Tap, layer: Layer, hit: Hit, here: number): Song {
-  const { layers } = song.tracks[id], mine = layers.find((l) => l.id === layer.id), rest = layers.filter((l) => l !== mine);
-  const next = change(song, id, { layers: [...rest, { ...(mine ?? layer), on: true, steps: LOOP, hits: withHit(mine?.hits ?? [], hit) }], lock: true });
+  const { layers } = song.tracks[id], mine = layers.find((l) => l.tapped), rest = layers.filter((l) => l !== mine);
+  const next = change(song, id, { layers: [...rest, { ...(mine ?? layer), tapped: true as const, on: true, steps: LOOP, hits: withHit(mine?.hits ?? [], hit) }], lock: true });
   // A part that had nothing to play joins in wherever other drums do.
   const others = TAPS.filter((t) => t !== id && song.tracks[t].layers.length);
   const sections = song.sections.map((s, i) => {
@@ -39,11 +39,11 @@ const eachDrum = (song: Song, work: (layers: Layer[]) => Layer[]): Song => TAPS.
 export const isAlone = (song: Song): boolean => TAPS.some((id) => song.tracks[id].layers.some((l) => l.hushed));
 
 /** Silences all drums but the tapped ones, or brings them back. What was off before stays off. */
-export const alone = (song: Song, mine: string[], on: boolean): Song =>
-  eachDrum(song, (layers) => layers.map(({ hushed, ...l }) => (on && l.on && !mine.includes(l.id) ? { ...l, on: false, hushed: true as const } : hushed ? (on ? { ...l, hushed } : { ...l, on: true }) : l)));
+export const alone = (song: Song, on: boolean): Song =>
+  eachDrum(song, (layers) => layers.map(({ hushed, ...l }) => (on && l.on && !l.tapped ? { ...l, on: false, hushed: true as const } : hushed ? (on ? { ...l, hushed } : { ...l, on: true }) : l)));
 
 /** Takes the tapped layers out, and brings the other drums back. */
-export const withoutTaps = (song: Song, mine: string[]): Song => eachDrum(alone(song, mine, false), (layers) => layers.filter((l) => !mine.includes(l.id)));
+export const withoutTaps = (song: Song): Song => eachDrum(alone(song, false), (layers) => layers.filter((l) => !l.tapped));
 
 /** How late somebody is heard to tap along with a click, in seconds: the middle one of all taps. Null when there are too few, or when they are all over the place. */
 export function lateness(taps: number[], beat: number): number | null {

@@ -10,7 +10,7 @@ import type { Tap } from "../brain/taps.ts";
 import { VOICES } from "../brain/voices.ts";
 import { engine } from "../engine/engine.ts";
 import { feed } from "../pictures/feed.ts";
-import type { Layer } from "../types.ts";
+import type { Layer, Song } from "../types.ts";
 import { button, clamp, h } from "./dom.ts";
 import { onFrame } from "./frame.ts";
 import { overlay } from "./parts.ts";
@@ -21,23 +21,19 @@ const PLAIN: Record<Tap, string> = { kick: "k909", clap: "cp909", hats: "hh909",
 /** The top of a pad is loud, its foot is soft. */
 const SOFT = 0.35;
 
-/** The layers that taps go to, for the song that they were made for. */
-let kit: { song: string; layers: Record<Tap, Layer> } | null = null;
-
-function layersFor(): Record<Tap, Layer> {
-  const { song } = app;
-  if (kit?.song !== song.id) {
-    const dice = new Dice(anySeed(), "taps");
-    // The pads sound like the drums that are in the song already.
-    const voice = (id: Tap) => song.tracks[id].layers.find((l) => VOICES[l.voice].play === "hit")?.voice ?? PLAIN[id];
-    kit = { song: song.id, layers: Object.fromEntries(TAPS.map((id) => [id, makeLayer(voice(id), dice, { steps: LOOP })])) as Record<Tap, Layer> };
-  }
-  return kit.layers;
+/** The layers that taps go to: those of the last time, or fresh ones that sound like the drums in the song. */
+function layersFor({ tracks }: Song): Record<Tap, Layer> {
+  const dice = new Dice(anySeed(), "taps");
+  const layer = (id: Tap) => {
+    const { layers } = tracks[id];
+    return layers.find((l) => l.tapped) ?? makeLayer(layers.find((l) => VOICES[l.voice].play === "hit")?.voice ?? PLAIN[id], dice, { steps: LOOP });
+  };
+  return Object.fromEntries(TAPS.map((id) => [id, layer(id)])) as Record<Tap, Layer>;
 }
 
 /** Call it from a tap. */
 export function openKit() {
-  const layers = layersFor(), mine = TAPS.map((id) => layers[id].id), held = engine.hold;
+  const layers = layersFor(app.song), held = engine.hold;
   const hits: Partial<Record<Tap, (v: number) => void>> = {};
   let rec = false, check: Check | null = null;
   for (const id of TAPS) void engine.drum(app.song, id, layers[id]).then((play) => { hits[id] = play; }, (e: Error) => { note.textContent = e.message; });
@@ -77,8 +73,8 @@ export function openKit() {
   const cells = TAPS.map((id) => Array.from({ length: LOOP }, () => h("i", { style: `--part:var(--${id})` })));
   const note = h("p", { class: "note", role: "status" });
   const recorder = button("", () => record(!rec), { class: "rec" });
-  const only = button("Only my drums", () => app.edit(alone(app.song, mine, !isAlone(app.song))), { on: false });
-  const clear = button("Clear mine", () => app.edit(withoutTaps(app.song, mine)));
+  const only = button("Only my drums", () => app.edit(alone(app.song, !isAlone(app.song))), { on: false });
+  const clear = button("Clear mine", () => app.edit(withoutTaps(app.song)));
   const undo = button("Undo", () => app.undo());
   const timing = button("Timing check", () => {
     if (check) return endCheck("");
@@ -98,12 +94,12 @@ export function openKit() {
     timing.textContent = check ? "Stop the check" : "Timing check";
     recorder.disabled = check !== null;
     only.setAttribute("aria-pressed", String(isAlone(song)));
-    const has = TAPS.some((id) => song.tracks[id].layers.some((l) => mine.includes(l.id)));
+    const has = TAPS.some((id) => song.tracks[id].layers.some((l) => l.tapped));
     clear.disabled = !has;
     undo.disabled = !app.canUndo;
     note.textContent = check ? "Tap any pad on every click, with the sound as loud as you like it." : rec ? "Tap along. The loop is two bars, and every tap lands on the beat. Higher on a pad is louder." : has ? "Your drums are in the song. The Edit screen shows every hit." : "Try the pads, then press Record. Do the timing check first if your taps land in the wrong place.";
     TAPS.forEach((id, row) => cells[row].forEach((el, s) => {
-      const at = song.tracks[id].layers.filter((l) => l.on && l.steps).map((l) => ({ own: mine.includes(l.id), v: l.hits.find((x) => x.s === s % l.steps)?.v ?? 0 })), own = at.find((x) => x.own && x.v);
+      const at = song.tracks[id].layers.filter((l) => l.on && l.steps).map((l) => ({ own: !!l.tapped, v: l.hits.find((x) => x.s === s % l.steps)?.v ?? 0 })), own = at.find((x) => x.own && x.v);
       el.className = own ? "mine" : at.some((x) => x.v) ? "old" : "";
       if (own) el.style.setProperty("--v", String(own.v));
     }));

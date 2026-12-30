@@ -58,6 +58,8 @@ export interface Layer {
   on: boolean;
   /** Switched off by a plugin that has the part to itself, and on again when it leaves. */
   hushed?: true;
+  /** Drummed on the Tap Kit. */
+  tapped?: true;
   /** Settings on top of those of the voice, from the plugin that made the layer. */
   fx?: Record<string, number | string>;
   /** Small seeded differences in the sound, 0..1 each. */
