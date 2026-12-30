@@ -36,11 +36,19 @@ export const PROGRESSIONS = {
   disco: "3:7*1 6:tri*1 2:7*1 5:7*1",
   french: "5:7*1 6:tri*1 0:7*1 0:7*1",
   dorianlift: "0:9*2 3:9*2",
+  stroll: "0:9*1 3:9*1 6:9*1 2:9*1",
+  rainy: "5:9*1 4:7*1 0:9*2",
+  sigh: "3:9*1 4:7*1 0:9*1 5:7*1",
+  steps: "0:9*1 6:9*1 5:7*1 4:7*1",
+  skyline: "5:7*1 6:6*1 0:9*2",
   // major
   float: "0:9*2 3:9*2",
   sunset: "3:7*2 4:tri*2 5:7*2 0:9*2",
   jazz: "1:9*1 4:9*1 0:9*2",
   round: "0:9*1 5:7*1 1:9*1 4:9*1",
+  porch: "3:9*1 2:7*1 1:9*1 0:9*1",
+  study: "0:9*1 2:7*1 5:9*1 3:9*1",
+  tender: "3:9*1 4:7*1 2:7*1 5:9*1",
   glow: "3:7*2 2:7*2 1:7*2 4:sus4*2",
   lydian: "0:9*4 1:tri*4",
   plagal: "0:add9*4 3:add9*4",
@@ -57,7 +65,7 @@ export const PROGRESSIONS = {
 export type ProgressionId = keyof typeof PROGRESSIONS;
 
 /** Progressions that need a major key. The rest are for minor ones, except the single chords. */
-export const MAJOR = new Set<string>(["float", "sunset", "jazz", "round", "glow", "lydian", "plagal", "dawn", "open", "hymn"]);
+export const MAJOR = new Set<string>(["float", "sunset", "jazz", "round", "porch", "study", "tender", "glow", "lydian", "plagal", "dawn", "open", "hymn"]);
 export const EITHER = new Set<string>(["stillsus", "power", "wide", "open", "still"]);
 
 export interface Plan {

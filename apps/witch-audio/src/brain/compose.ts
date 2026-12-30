@@ -1,5 +1,5 @@
 // Puts a whole song together, and changes one part of it without touching the rest.
-import { NO_KNOBS, TRACKS } from "../types.ts";
+import { GENRES, NO_KNOBS, TRACKS } from "../types.ts";
 import type { Chord, Genre, Layer, Macros, Quality, Song, Track, TrackId } from "../types.ts";
 import { countIn, denser } from "./density.ts";
 import { Dice, anySeed } from "./dice.ts";
@@ -61,9 +61,12 @@ export function feelOf(style: Style, macros: Macros): Macros {
 }
 
 /** Keys whose low notes sit where a club system and a kick drum want them. */
+const HOUSE_ROOTS: [number, number][] = [[9, 5], [5, 4], [7, 4], [2, 3], [0, 3], [4, 3], [10, 2], [11, 2], [6, 1], [8, 1]];
 const ROOTS: Record<Genre, [number, number][]> = {
   techno: [[5, 5], [6, 3], [7, 4], [8, 2], [9, 5], [4, 4], [2, 2], [10, 1], [3, 1], [0, 1]],
-  house: [[9, 5], [5, 4], [7, 4], [2, 3], [0, 3], [4, 3], [10, 2], [11, 2], [6, 1], [8, 1]],
+  house: HOUSE_ROOTS,
+  garage: HOUSE_ROOTS,
+  lofi: [[0, 4], [2, 3], [3, 3], [5, 5], [7, 3], [8, 3], [9, 3], [10, 4]],
   ambient: [[0, 3], [2, 4], [4, 3], [5, 4], [7, 4], [9, 4], [10, 2], [3, 2], [8, 2]],
 };
 
@@ -173,7 +176,7 @@ interface Kept {
 
 export function compose(seed: number, wish: Wish = {}, kept: Kept = { tracks: {} }): Song {
   const dice = new Dice(seed, "song");
-  const genre = wish.style ? STYLES[wish.style].genre : wish.genre ?? dice.pick(["techno", "house", "ambient"] as const);
+  const genre = wish.style ? STYLES[wish.style].genre : wish.genre ?? dice.pick(GENRES);
   const styleId = wish.style ?? dice.of("style").pick(stylesOf(genre));
   const style = STYLES[styleId];
   const macros: Macros = { ...MIDDLE, ...wish.macros };

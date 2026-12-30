@@ -6,8 +6,10 @@ import type { PadId } from "./pictures/pads.ts";
 export const TRACKS = ["kick", "clap", "hats", "perc", "bass", "keys", "lead", "air"] as const;
 export type TrackId = (typeof TRACKS)[number];
 
-export const GENRES = ["techno", "house", "ambient"] as const;
+export const GENRES = ["techno", "house", "garage", "lofi", "ambient"] as const;
 export type Genre = (typeof GENRES)[number];
+/** Genres as they are written on screen. */
+export const GENRE_NAMES: Record<Genre, string> = { techno: "techno", house: "house", garage: "UK garage", lofi: "lofi", ambient: "ambient" };
 
 /** The seven feel sliders, all 0..1. */
 export interface Macros {

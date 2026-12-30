@@ -178,16 +178,16 @@ export const isRhythm = (word: string, id: TrackId) => Object.hasOwn(FIGURES, wo
 
 /** Sounds by name. Where a genre wants another flavour, it is listed after a colon. */
 const SOUNDS: Record<string, string> = {
-  rhodes: "rhodes", "electric piano": "rhodes", piano: "pianohouse ambient:felt techno:felt", "grand piano": "pianohouse ambient:felt techno:felt", "felt piano": "felt", organ: "organ90", "organ bass": "organ", "church organ": "organ90", "pipe organ": "organ90",
+  rhodes: "rhodes lofi:lofikeys", "electric piano": "rhodes lofi:lofikeys", piano: "pianohouse ambient:felt techno:felt lofi:tapepiano", "grand piano": "pianohouse ambient:felt techno:felt", "felt piano": "felt", organ: "organ90", "organ bass": "organ", "church organ": "organ90", "pipe organ": "organ90",
   strings: "strings ambient:stringslow", string: "strings ambient:stringslow", violins: "strings ambient:stringslow", orchestra: "stringslow", choir: "choir", choral: "choir", vocals: "vox", vocal: "vox", "vocal chop": "vox", "vocal chops": "vox", voice: "vox", voices: "choir",
   vibraphone: "vibes", vibes: "vibes", glass: "glass", rave: "rave", "rave stab": "rave", "rave stabs": "rave", "dub chord": "dubchord", "dub chords": "dubchordlong",
-  "303": "acid", acid: "acid", squelch: "acid", reese: "reese", "fm bass": "fmbass", "808 bass": "boom", "sub bass": "sub", "dub bass": "dubsub", drone: "drone",
+  "303": "acid", acid: "acid", squelch: "acid", reese: "reese", "fm bass": "fmbass", "808 bass": "boom", "sub bass": "sub", "dub bass": "dubsub", "upright bass": "upright", "double bass": "upright", "warp bass": "warp", wobble: "wobble", drone: "drone",
   "808": "k808", "808 kick": "k808", "909": "k909", "606": "k606", "707": "k707", linn: "klinn", linndrum: "klinn", rumble: "krumble", heartbeat: "kheart",
-  "open hat": "oh909", "open hats": "oh909", ride: "rd909", crash: "crash", shaker: "shaker", shakers: "shaker", rim: "rim909", rimshot: "rim909", rims: "rim909", snare: "sd909", snares: "sd909",
+  "open hat": "oh909", "open hats": "oh909", ride: "rd909", crash: "crash", shaker: "shaker", shakers: "shaker", rim: "rim909", rimshot: "rim909", rims: "rim909", snare: "sd909 lofi:sdtape", snares: "sd909 lofi:sdtape", brushes: "brush",
   congas: "congahi", conga: "congahi", bongos: "bongohi", bongo: "bongohi", toms: "tomlo", tom: "tomlo", cowbell: "cowbell", cowbells: "cowbell", clave: "clave", claves: "clave", woodblock: "wood", woodblocks: "wood",
   agogo: "agogohi", tambourine: "tamb", metal: "metal", glitches: "glitch1", zaps: "zap",
   hoover: "hoover", bells: "fmbell ambient:tubular", bell: "fmbell ambient:tubular", chimes: "tubular", kalimba: "kalimba", marimba: "marimba", "music box": "musicbox", celesta: "celesta", glockenspiel: "glock",
-  koto: "koto", guitar: "nylon", whistle: "whistle", siren: "siren", sirens: "siren", bleeps: "bleep", bleep: "bleep", pluck: "softpluck", plucks: "softpluck", supersaw: "trance",
+  koto: "koto", guitar: "nylon lofi:tapenylon", whistle: "whistle", siren: "siren", sirens: "siren", bleeps: "bleep", bleep: "bleep", pluck: "softpluck", plucks: "softpluck", supersaw: "trance",
   vinyl: "vinyl", crackle: "vinyl", rain: "rain", ocean: "sea", sea: "sea", waves: "sea", wind: "wind", birds: "birds", bird: "birds", radio: "radio", hiss: "hum",
 };
 
@@ -310,7 +310,10 @@ const NAMES: Rule[] = [
   [/\b(bass|slap|future) house\b/g, "$1-house"],
   [/\b(neo|dungeon|hip|2|two|open) (rave|synth|hop|step|air)\b/g, "$1-$2"],
   [/\bhard groove\b/g, "hardgroove"],
-  [/\blo-?fi (?:hip-?hop|beats)\b/g, "vhs hip-hop"],
+  [/\blo[ -]?fi\b(?: (?:hip-?hop|beats)\b)?/g, "lofi"],
+  [/\b(?:uk ?garage|ukg)\b/g, "garage"],
+  [/\bbassline garage\b/g, "sheffield garage"],
+  [/\bboom[ -]bap\b/g, "boombap"],
   [/\bstranger things\b/g, "synthwave"],
   [/^ funk $/g, " funky house "],
 ];
@@ -334,7 +337,7 @@ const RHYTHMS: Rule[] = [
   [/\b(drums?|kicks?|claps?|snares?) (?:in |to |at )?half[ -]?time\b/g, "half_time $1"],
   [/\bhalf[ -]?time (?=(?:drum|kick|clap|snare)s?\b)/g, "half_time "],
   [/\bhalf[ -]?time\b(?: (?:beats?|rhythms?|grooves?|feel))?/g, "half_time drums"],
-  [/\b(break|broken)[ -]?beats? (techno|house|ambient)\b/g, (_, what, genre) => `${genre === "ambient" ? "ambient techno" : genre} with ${what === "break" ? "breakbeat" : what} drums`],
+  [/\b(break|broken)[ -]?beats? (techno|house|garage|lofi|ambient)\b/g, (_, what, genre) => `${genre === "ambient" ? "ambient techno" : genre} with ${what === "break" ? "breakbeat" : what} drums`],
   [/\bbreak[ -]?beats?\b(?! (?:kick|clap|snare|hat|drum)s?\b)/g, "breakbeat drums"],
   [/\b(broken|breakbeat drums) (?:beats?|rhythms?|grooves?|patterns?)\b/g, (_, name) => `${name.split(" ")[0]} drums`],
   [/\b(?:no|without) (?:broken|breakbeat) (?:drums?|kicks?)\b/g, "four_on_the_floor kick"],

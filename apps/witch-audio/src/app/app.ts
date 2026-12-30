@@ -4,7 +4,7 @@ import type { Wish } from "../brain/compose.ts";
 import { Dice, anySeed } from "../brain/dice.ts";
 import { firstPeak, stillAt } from "../brain/form.ts";
 import type { SongLength } from "../brain/form.ts";
-import { stylesOf } from "../brain/styles.ts";
+import { STYLES, stylesOf } from "../brain/styles.ts";
 import { performAll } from "../brain/tasks.ts";
 import type { Task } from "../brain/tasks.ts";
 import { engine } from "../engine/engine.ts";
@@ -79,7 +79,9 @@ class App {
 
   constructor() {
     const { prefs, now, atWork } = shelf;
-    this.taste = { genre: prefs.only ?? prefs.genre ?? "techno", any: !prefs.only, style: prefs.only && prefs.style, length: prefs.length ?? "normal" };
+    // A picked style may have moved to another genre since the last visit.
+    const picked = prefs.only && STYLES[prefs.style ?? ""];
+    this.taste = { genre: picked ? picked.genre : prefs.only ?? prefs.genre ?? "techno", any: !prefs.only, style: prefs.only && prefs.style, length: prefs.length ?? "normal" };
     // Every visit begins with a song that nobody has heard yet. The one from last time is one step back.
     // A link to a plugin is meant for the song that was open.
     const stays = atWork || new URLSearchParams(location.search).has("plugin");

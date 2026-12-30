@@ -114,7 +114,10 @@ option { background: var(--ground); color: var(--ink); }
 .seg { display: flex; min-width: 0; }
 .seg button { flex: 1; padding: 0 9px; }
 .seg button:not([aria-pressed="true"]), .chips button:not([aria-pressed="true"], .round) { --tick: transparent; }
-.seg.big button { min-height: 44px; font-size: 14px; text-transform: capitalize; }
+.seg.big button { display: block; min-height: 44px; font-size: 14px; white-space: nowrap; }
+.seg.big button::first-letter { text-transform: uppercase; }
+/* Six names of very different lengths: each gets the room its own name needs. */
+.seg.genres button { flex: 1 1 auto; padding: 0 5px; }
 
 .chips { display: flex; gap: 4px; overflow-x: auto; margin: 0 calc(var(--gap) * -1.5); padding: 0 calc(var(--gap) * 1.5); scrollbar-width: none; overscroll-behavior-x: contain; }
 .chips::-webkit-scrollbar { display: none; }

@@ -1,6 +1,6 @@
 # witch.audio
 
-A pocket studio for techno, house and ambient. It writes a whole song, plays it with [Strudel](https://strudel.cc), shows it like the head-up display of a cockpit, and lets you change every note. Made for a phone held in one hand; it also fits foldables, tablets and computers.
+A pocket studio for techno, house, UK garage, lofi and ambient. It writes a whole song, plays it with [Strudel](https://strudel.cc), shows it like the head-up display of a cockpit, and lets you change every note. Made for a phone held in one hand; it also fits foldables, tablets and computers.
 
 All sounds are made in code, no samples are used.
 
@@ -18,7 +18,7 @@ The app was called Isomer first. The directory site still sends `/isomer` links 
 
 ## Where things are
 
-- `src/brain` writes the music: 24 styles, grooves, chords, melodies, song shapes. `invent.ts` bends the written lines, chords and shapes, so that no two songs are put together from the same pieces. It reads typed wishes, turns a song into Strudel code and back, and performs it bar by bar.
+- `src/brain` writes the music: 39 styles, grooves, chords, melodies, song shapes. `invent.ts` bends the written lines, chords and shapes, so that no two songs are put together from the same pieces. It reads typed wishes, turns a song into Strudel code and back, and performs it bar by bar.
 - `src/engine` plays it. `conductor.ts` runs the code, `console.worklet.ts` is the mixing desk (rooms, echoes, sidechain, and a level that keeps every song equally loud), `loudness.ts` says how loud that is, `bounce.ts` renders files.
 - `src/sound` makes the drums and instruments.
 - `src/pictures` draws the live pictures with WebGL2. `windshield.ts` picks one for every section of the song.

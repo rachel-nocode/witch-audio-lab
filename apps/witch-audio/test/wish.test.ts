@@ -26,8 +26,19 @@ const WISHES: Record<"new" | "change", Record<string, string>> = {
     "techno but slower": "techno, slower",
     "dark techno but not so hard": "techno, dark, less hard",
     "something dark and slow with bells": "a new song, dark, slow, with fm bell",
-    "lofi beats to study to": "ambient techno, study, vhs",
-    "something like burial at 134": "garage, 134 BPM",
+    "lofi beats to study to": "study beats lofi",
+    "lofi": "lofi",
+    "lo-fi hip hop": "lofi",
+    "UK garage": "UK garage",
+    "UKG at 132": "UK garage, 132 BPM",
+    "2-step": "2-step UK garage",
+    "speed garage with an organ": "speed garage, with club organ",
+    "jazzy lofi": "jazz hop lofi",
+    "boom bap": "boom bap lofi",
+    "lofi house": "lo-fi house",
+    "lofi techno": "techno, lofi",
+    "garage techno": "techno, garage",
+    "something like burial at 134": "future garage, 134 BPM",
     "ambient with rain, birds and piano": "dawn ambient, with rain and birds and felt piano",
     "sad piano": "a new song, sad, felt piano",
     "acid": "acid techno, acid saw",
@@ -94,6 +105,12 @@ const WISHES: Record<"new" | "change", Record<string, string>> = {
     "too fast": "slower",
     "5 bpm faster": "5 BPM faster",
     "make it ambient": "space ambient",
+    "make it lofi": "study beats lofi",
+    "turn it into uk garage": "speed garage",
+    "make the drums more garage": "garage drums",
+    "add a guitar": "add nylon guitar",
+    "make the bass wobble": "wobble",
+    "darker bassline": "darker bassline",
     "turn it into deep house": "deep house",
     "chords in F# minor": "F# minor",
     "drop the bass": "louder bass",
@@ -174,7 +191,7 @@ test("the examples in the empty box all work", () => {
   for (const style of ["peak", "deep", "drift"]) for (const text of EXAMPLES) {
     const song = compose(3, { style }), r = readWish(text, song);
     assert.ok(r.heard.length && !r.missed.length && text.length <= 26, text);
-    assert.equal(r.isNew, text === EXAMPLES[0] || text === "deep house with an organ", `${style}: ${text}`);
+    assert.equal(r.isNew, [EXAMPLES[0], "deep house with an organ", "speed garage at 134", "rainy lofi with a piano"].includes(text), `${style}: ${text}`);
     if (!r.isNew) assert.ok(applyReading(song, r) !== song || (style === "drift" && text === "make it ambient"), `${style}: ${text}`);
   }
 });
@@ -183,7 +200,7 @@ test("words the reader does not know are named, not guessed", () => {
   assert.deepEqual(readWish("make it sound like a sad robot").missed, ["robot"]);
   // A melody has no offbeat rhythm of its own, and nothing else happens to it either.
   assert.deepEqual([readWish("offbeat melody", compose(7, { style: "peak" })).missed, readWish("offbeat melody", compose(7, { style: "peak" })).tasks], [["offbeat"], []]);
-  for (const [text, word] of [["zorblax", "zorblax"], ["drum and bass", "dnb"], ["make the bass wobble", "wobble"], ["slap bass", "slap"]]) {
+  for (const [text, word] of [["zorblax", "zorblax"], ["drum and bass", "dnb"], ["make the bass sneeze", "sneeze"], ["slap bass", "slap"]]) {
     const { heard, missed } = readWish(text);
     assert.deepEqual([heard, missed], [[], [word]]);
   }

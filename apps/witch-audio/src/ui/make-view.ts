@@ -6,7 +6,7 @@ import { refit, transpose, tune, vary } from "../brain/compose.ts";
 import { STYLES, stylesOf } from "../brain/styles.ts";
 import { SCALES, rootName } from "../brain/theory.ts";
 import { EXAMPLES } from "../brain/wish.ts";
-import { GENRES, TRACKS } from "../types.ts";
+import { GENRES, GENRE_NAMES, TRACKS } from "../types.ts";
 import type { MacroId, Song } from "../types.ts";
 import { button, choice, fill, h, slider } from "./dom.ts";
 import { stepper } from "./parts.ts";
@@ -20,10 +20,10 @@ export function makeView(): HTMLElement {
   const styles = h("div", { class: "chips", role: "group", "aria-label": "Style" });
   const drawTaste = () => {
     const { genre, any, style } = app.taste;
-    fill(genres, choice((["any", ...GENRES] as const).map((g) => [g, g] as const), any ? "any" : genre, (g) => {
+    fill(genres, choice((["any", ...GENRES] as const).map((g) => [g, g === "any" ? g : GENRE_NAMES[g]] as const), any ? "any" : genre, (g) => {
       app.setTaste(g === "any" ? { any: true, style: undefined } : { genre: g, any: false, style: undefined });
       app.create();
-    }, "seg big", "Genre"));
+    }, "seg big genres", "Genre"));
     const pick = (id?: string) => { app.setTaste({ any: false, style: id, genre: id ? STYLES[id].genre : genre }); app.create(); };
     const offered = any ? GENRES.flatMap(stylesOf) : stylesOf(genre);
     fill(styles, !any && button("Any", () => pick(), { on: !style }), ...offered.map((id) => button(STYLES[id].name, () => pick(id), { on: style === id, title: STYLES[id].blurb })));

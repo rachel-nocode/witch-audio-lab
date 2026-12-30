@@ -2,6 +2,7 @@
 import { SECTION_NAMES } from "../brain/form.ts";
 import { STYLES } from "../brain/styles.ts";
 import { keyName } from "../brain/theory.ts";
+import { GENRE_NAMES } from "../types.ts";
 import type { Ending, KnobId, MacroId, SectionKind, Song, TrackId } from "../types.ts";
 
 export const TRACK_NAMES: Record<TrackId, string> = { kick: "Kick", clap: "Clap", hats: "Hats", perc: "Perc", bass: "Bass", keys: "Keys", lead: "Lead", air: "Air" };
@@ -32,7 +33,7 @@ export const sectionName = (kind: SectionKind) => SECTION_NAMES[kind];
 export const sectionShort = (kind: SectionKind) => ({ intro: "Int", groove: "Grv", lift: "Lft", break: "Brk", build: "Bld", drop: "Drp", outro: "Out", still: "Stl" })[kind];
 
 /** "Hard techno": the style as the wish box understands it. */
-export const styleInFull = (id: string) => { const { name, genre } = STYLES[id]; return name.toLowerCase().includes(genre) ? name : `${name} ${genre}`; };
+export const styleInFull = (id: string) => { const { name, genre } = STYLES[id]; return name.toLowerCase().includes(genre) ? name : `${name} ${GENRE_NAMES[genre]}`; };
 
 export const bpmText = (bpm: number) => String(Math.round(bpm * 10) / 10);
 export const songLine = (song: Song) => `${STYLES[song.style].name} · ${bpmText(song.bpm)} · ${keyName(song.root, song.scale)}`;

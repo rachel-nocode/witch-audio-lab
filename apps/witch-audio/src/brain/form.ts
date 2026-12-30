@@ -11,6 +11,9 @@ export const FORMS: Record<string, { name: string; plan: string }> = {
   tunnel: { name: "Tunnel", plan: "intro*8>none groove*16>fill lift*16>fill drop*24>cut break*8>swell lift*8>fill drop*24>fill outro*8" },
   slow: { name: "Slow burn", plan: "intro*8>none groove*16>fill lift*16>swell break*16>swell lift*16>fill drop*24>none outro*16" },
   journey: { name: "Journey", plan: "intro*8>fill groove*16>fill lift*16>swell break*24>swell build*8>roll drop*32>fill lift*8>none outro*8" },
+  dubplate: { name: "Dubplate", plan: "intro*8>fill groove*16>cut break*8>roll drop*24>cut lift*8>fill break*8>roll drop*24>fill outro*8" },
+  tape: { name: "Beat tape", plan: "intro*4>none groove*16>fill lift*16>cut break*8>none drop*24>none outro*4" },
+  loop: { name: "Long loop", plan: "intro*8>none groove*16>none lift*16>fill break*8>none drop*16>fill lift*8>none outro*8" },
   bloom: { name: "Bloom", plan: "intro*8>none still*16>none still*16>swell still*16>none still*16>none outro*16" },
   rise: { name: "Rise and fall", plan: "intro*8>none still*16>swell lift*16>none drop*24>swell break*16>none still*16>none outro*8" },
 };
@@ -20,8 +23,9 @@ export type SongLength = "short" | "normal" | "long";
 
 type State = 0 | 1 | 2;
 
+type Shapes = Record<SectionKind, string>;
 /** kick clap hats perc bass keys lead air. A letter means "roll for it". */
-const SHAPES: Record<SectionKind, string> = {
+const SHAPES_CLUB: Shapes = {
   intro: "20h10002",
   groove: "2221200a",
   lift: "222221ba",
@@ -32,7 +36,19 @@ const SHAPES: Record<SectionKind, string> = {
   still: "eeeeeeee",
 };
 
-const SHAPES_AMBIENT: Record<SectionKind, string> = {
+/** The chords carry the loop from the start, and the beat drops in under them. */
+const SHAPES_LOFI: Shapes = {
+  intro: "00c00202",
+  groove: "222b2202",
+  lift: "22222212",
+  break: "00c00222",
+  build: "01110222",
+  drop: "22222222",
+  outro: "00c00202",
+  still: "eeeeeeee",
+};
+
+const SHAPES_AMBIENT: Shapes = {
   intro: "00000102",
   groove: "11111212",
   lift: "21112212",
@@ -43,10 +59,12 @@ const SHAPES_AMBIENT: Record<SectionKind, string> = {
   still: "eeeeeeee",
 };
 
+const SHAPES: Record<Genre, Shapes> = { techno: SHAPES_CLUB, house: SHAPES_CLUB, garage: { ...SHAPES_CLUB, groove: "2221210a" }, lofi: SHAPES_LOFI, ambient: SHAPES_AMBIENT };
+
 export const SECTION_NAMES: Record<SectionKind, string> = { intro: "Intro", groove: "Groove", lift: "Lift", break: "Break", build: "Build", drop: "Drop", outro: "Outro", still: "Still" };
 
 function statesFor(kind: SectionKind, genre: Genre, dice: Dice, index = 0): Record<TrackId, State> {
-  const shape = (genre === "ambient" ? SHAPES_AMBIENT : SHAPES)[kind];
+  const shape = SHAPES[genre][kind];
   const out = {} as Record<TrackId, State>;
   TRACKS.forEach((id, i) => {
     const c = shape[i];

@@ -29,9 +29,9 @@ const atOf = (g: Group) => g[0].ev.at;
 const gainOf = (g: Group) => Math.max(...g.map(({ ev }) => Number(ev.value.gain ?? 1)));
 const isShort = (g: Group) => g.every(({ ev }) => ev.len < HELD);
 
-/** The same sounds at another place, softer or shorter. */
+/** The same sounds at another place, softer or shorter. What came a hair apart stays a hair apart. */
 const copy = (g: Group, at: number, gain = 1, len = Infinity): Group =>
-  g.map(({ track, ev }) => ({ track, ev: { ...ev, at: round(at), len: Math.min(ev.len, len), value: { ...ev.value, gain: Number(ev.value.gain ?? 1) * gain } } }));
+  g.map(({ track, ev }) => ({ track, ev: { ...ev, at: round(at + ev.at - atOf(g)), len: Math.min(ev.len, len), value: { ...ev.value, gain: Number(ev.value.gain ?? 1) * gain } } }));
 
 function groupsOf(list: Item[], track: TrackId): Group[] {
   const groups = new Map<number, Group>();

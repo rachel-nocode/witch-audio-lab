@@ -7,7 +7,7 @@ import { shelf } from "../app/shelf.ts";
 import type { Source } from "../app/shelf.ts";
 import { STYLES, stylesOf } from "../brain/styles.ts";
 import { engine } from "../engine/engine.ts";
-import { GENRES, TRACKS, isOpen } from "../types.ts";
+import { GENRES, GENRE_NAMES, TRACKS, isOpen } from "../types.ts";
 import type { Song } from "../types.ts";
 import { button, choice, fill, h, iconButton, svg } from "./dom.ts";
 import { fxPads } from "./fx-pads.ts";
@@ -94,7 +94,7 @@ function openChoice() {
         b.append(h("b", null, song.name), h("small", null, songLine(song)));
         return b;
       }) : [h("p", { class: "note" }, "Save songs in the menu, and they show up here.")])),
-      ...GENRES.map((genre) => h("section", null, h("h3", null, `New ${genre}`),
+      ...GENRES.map((genre) => h("section", null, h("h3", null, `New ${GENRE_NAMES[genre]}`),
         h("div", { class: "sounds" }, ...stylesOf(genre).map((style) => button(STYLES[style].name, () => put(live.write({ style }))))))),
     ];
   }, "tall");

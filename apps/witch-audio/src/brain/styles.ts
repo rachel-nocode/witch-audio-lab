@@ -1,5 +1,6 @@
 // What makes each style sound like itself. Lists are weighted: "four*6 push*2" picks
 // four three times as often as push.
+import { GENRE_NAMES } from "../types.ts";
 import type { Genre, Macros, TrackId } from "../types.ts";
 
 export interface Style {
@@ -160,14 +161,14 @@ export const STYLES: Record<string, Style> = {
     feel: feel(0.76, 0.46, 0.55, 0.6, 0.28, 0.42, 0.3), mix: { bass: 1 }, voices: 3, words: "tech_house bouncy groovy ibiza funky dirtybird bassline party bass-house slap-house future-house fashion runway fisher john_summit chris_lake",
   },
   garage: {
-    genre: "house", name: "Garage", blurb: "Skipping two-step with chopped vocals",
+    genre: "garage", name: "2-step", blurb: "Skipping drums with chopped vocals",
     bpm: [130, 135], swing: [0.22, 0.36], scales: "minor*5 dorian*3", chords: "onesix*3 velvet*3 onefournine*3 soulturn*2 yearn*2",
     kick: "step*4 step2*5", kickSound: "k909tight*4 k909*2 klinn*2", clap: "garage*4 two4*3 ghosts*3", clapSound: "sd909snap*3 cp909*2 sdlinn*2 rim909",
     hats: "skip*6 skip2*2 shuffle*2", hatKit: "909*4 linn*3", open: "skip*3 one*2 last*2", ride: 0.05, shaker: 0.4,
     perc: "rims*3 blocks*3 bongos*2 tamb8", bass: "garage1*4 garage2*4 garage3*3", bassSound: "organ*4 sub*3 reese*3 fmbass",
     keys: "garage*4 garage2*4 push*2 deep2", keySound: "organ90*4 rhodes*3 stab*3", lead: "chop*7 motif*2", leadSound: "vox*7 oohs*2 vibeslead",
     air: "vinyl*2 rain airhalo none", form: "club*3 double*3", pump: [0.3, 0.5], space: { room: 0.9, hall: 3.2, tone: 6000, shimmer: 0 },
-    feel: feel(0.66, 0.5, 0.52, 0.85, 0.4, 0.3, 0.25), voices: 4, words: "garage uk_garage ukg future_garage speed_garage 2-step two-step skippy shuffle london burial disclosure fred_again",
+    feel: feel(0.66, 0.5, 0.52, 0.85, 0.4, 0.3, 0.25), voices: 4, words: "2-step two-step skippy skipping shuffle london classic oldschool wookie sweet_female_attitude",
   },
   french: {
     genre: "house", name: "French touch", blurb: "Looped disco through a moving filter",
@@ -187,7 +188,7 @@ export const STYLES: Record<string, Style> = {
     perc: "tamb8*2 tumbao2*2 rims*2 bongos none*2", bass: "deep1*3 deep2*3 lofi*4 jack*2", bassSound: "round*4 sub*3 organ",
     keys: "deep*4 charleston*3 deep3*3 hold*2", keySound: "lofikeys*6 felt*2 rhodesdark*2", lead: "motif*4 bells*2 chop*2 none*2", leadSound: "feltlead*2 rhodeslead*3 vox musicbox kalimba",
     air: "vinyl*6 rain*2 radio", form: "slow*4 club*2", pump: [0.55, 0.8], space: { room: 0.9, hall: 3.6, tone: 4200, shimmer: 0 },
-    feel: feel(0.46, 0.5, 0.46, 0.62, 0.46, 0.5, 0.2), mix: { keys: 1, lead: 1 }, voices: 4, words: "lofi lo-fi dusty nostalgic tape worn vhs sad lonely rainy cozy bedroom outsider_house mall_grab ross_from_friends",
+    feel: feel(0.46, 0.5, 0.46, 0.62, 0.46, 0.5, 0.2), mix: { keys: 1, lead: 1 }, voices: 4, words: "lofi dusty nostalgic tape worn vhs sad lonely rainy cozy bedroom outsider_house mall_grab ross_from_friends",
   },
   progressive: {
     genre: "house", name: "Progressive", blurb: "Slow builds, wide pads, rolling bass",
@@ -249,7 +250,7 @@ export const STYLES: Record<string, Style> = {
     perc: "glitch*5 drips*3 blocks*2 euclid*2 metalfar", bass: "dub1*3 dub2*3 dubtechno*3 steps*2", bassSound: "dubsub*4 sub*3 round*2",
     keys: "hold*7 dub3", keySound: "warm*4 haze*3 airpad*4 halo*2", lead: "bells*3 arp*3 loops*3 motif*2", leadSound: "fmbell*4 vibeslead*2 musicbox*2 softpluck*3 kalimba",
     air: "vinyl*2 rain*2 airhalo*3 birds sea", form: "rise*5 bloom", pump: [0.3, 0.9], space: { room: 1.8, hall: 7, tone: 4600, shimmer: 0.2 },
-    feel: feel(0.42, 0.55, 0.45, 0.5, 0.75, 0.22, 0.4), mix: { bass: -3, keys: 2, lead: 1, air: 2 }, voices: 4, words: "ambient_techno ambient_house idm aphex_twin boards_of_canada autechre selected_ambient_works braindance electronica downtempo trip_hop hip_hop hip-hop hypnotic glitchy four_tet tycho bonobo moby orbital orb klf",
+    feel: feel(0.42, 0.55, 0.45, 0.5, 0.75, 0.22, 0.4), mix: { bass: -3, keys: 2, lead: 1, air: 2 }, voices: 4, words: "ambient_techno ambient_house idm aphex_twin boards_of_canada autechre selected_ambient_works braindance electronica downtempo trip_hop hypnotic glitchy four_tet tycho bonobo moby orbital orb klf",
   },
   dubamb: {
     genre: "ambient", name: "Dub ambient", blurb: "Bass weight, sirens and endless echo",
@@ -291,6 +292,159 @@ export const STYLES: Record<string, Style> = {
     air: "wind*4 space*4 airbowed*3 radio*2 airchoir", form: "bloom*4 rise*2", pump: [0, 1], space: { room: 2.8, hall: 11, tone: 2800, shimmer: 0 },
     feel: feel(0.24, 0.08, 0.28, 0.2, 0.9, 0.45, 0.5), mix: { bass: -3, lead: 1, air: 2 }, voices: 3, words: "dark scary horror ominous creepy eerie spooky haunted night cave industrial tense gloomy sinister gothic medieval dungeon-synth witch witchy witchcraft occult ritual",
   },
+  // ================================================================ UK garage, next to the 2-step above
+  speedgarage: {
+    genre: "garage", name: "Speed garage", blurb: "Four to the floor under a warped bass",
+    bpm: [130, 136], swing: [0.16, 0.3], scales: "minor", chords: "still*3 onesix*3 onefour*2 steps*2",
+    kick: "four*6 double*2 push", kickSound: "k909*3 k909tight*4 k909driven*2", clap: "two4*4 double*2 garage*2", clapSound: "cp909*4 sd909snap*3 cp909dry",
+    hats: "skip3*4 skip*3 gallop*2", hatKit: "909*6 linn", open: "off*7 late*2", ride: 0.15, shaker: 0.4,
+    perc: "rims*3 bongos*3 blocks*2 tumbao2 euclid", bass: "warp*6 garage4*3 garage2*2", bassSound: "warp*7 reese*3 organ",
+    keys: "organ*4 garage*3 stab2*2 none", keySound: "organstab*5 stab*3 organ90*2", lead: "chop*7 motif none*2", leadSound: "voxhigh*4 vox*5 hoover",
+    air: "none*2 space hum radio", form: "dubplate*4 double*3", pump: [0.45, 0.6], space: { room: 0.8, hall: 2.8, tone: 6000, shimmer: 0 },
+    feel: feel(0.8, 0.42, 0.56, 0.7, 0.32, 0.5, 0.3), mix: { bass: 1, keys: 1 }, voices: 3, words: "speed_garage warp warped bouncy party armand_van_helden 187_lockdown double_99 ripgroove",
+  },
+  sheffield: {
+    genre: "garage", name: "Bassline garage", blurb: "Sheffield bounce: the bass is the hook",
+    bpm: [136, 142], swing: [0.1, 0.22], scales: "minor", chords: "onesix*3 steps*3 andalus*2 still*2",
+    kick: "four*7 double*3", kickSound: "k909tight*4 k909driven*3 k909", clap: "two4*6 double*3", clapSound: "cp909*3 sd909snap*4 cp909big",
+    hats: "gallop*3 skip3*3 offghost*3", hatKit: "909*7", open: "off*8 late*2", ride: 0.2, shaker: 0.3,
+    perc: "rims*2 blocks*2 toms*2 euclid*2 none", bass: "bassline*7 bounce*3 garage4*2", bassSound: "fmdonk*5 organ*3 warp*3 fmbass*2",
+    keys: "organ*3 stab2*3 garage2*2 piano", keySound: "organstab*4 rave*2 pianohouse*2 stab*2", lead: "chop*6 seq*2 motif*2", leadSound: "voxhigh*6 vox*2 bleep*2",
+    air: "none*3 airstrings space", form: "dubplate*3 double*4", pump: [0.4, 0.5], space: { room: 0.7, hall: 2.4, tone: 6400, shimmer: 0 },
+    feel: feel(0.88, 0.5, 0.6, 0.55, 0.26, 0.55, 0.35), mix: { bass: 1.5 }, voices: 3, words: "bassline_garage sheffield niche bouncy hard party banger t2 dj_q",
+  },
+  sunday: {
+    genre: "garage", name: "Soulful garage", blurb: "Sunny organ, warm chords and a sung hook",
+    bpm: [128, 133], swing: [0.2, 0.34], scales: "minor*7 major*3", chords: "soulturn*4 velvet*4 stroll*3 rainy*2 porch*2 study*2",
+    kick: "four*4 step2*3 step*2", kickSound: "k909tight*4 kdeep*2 klinn*2", clap: "two4*4 garage*4 late", clapSound: "cp909*3 sd909snap*2 sdlinn*2 rim909*2",
+    hats: "skip*5 skip4*3 shuffle*2", hatKit: "909*4 linn*3", open: "off*4 skip*3", ride: 0.15, shaker: 0.6,
+    perc: "bongos*4 tumbao2*3 tamb8*2 rims*2 blocks", bass: "garage1*3 garage3*3 deep3*2 walk*2", bassSound: "organ*5 round*4 sub",
+    keys: "garage*4 garage2*3 charleston*2 deep*2", keySound: "rhodes*5 organ90*4 pianohouse*2", lead: "chop*5 motif*4", leadSound: "vox*4 oohs*4 organlead*2 vibeslead*2",
+    air: "airstrings*2 airhalo vinyl none*2", form: "club*4 double*2", pump: [0.3, 0.5], space: { room: 1, hall: 3.4, tone: 6200, shimmer: 0 },
+    feel: feel(0.62, 0.7, 0.55, 0.8, 0.42, 0.18, 0.12), mix: { keys: 1 }, voices: 4, words: "soulful soul warm happy sunny summer uplifting jazzy smooth gospel sunday mj_cole tuff_jam todd_edwards artful_dodger craig_david",
+  },
+  futuregarage: {
+    genre: "garage", name: "Future garage", blurb: "Night rain, far voices and broken 2-step",
+    bpm: [128, 136], swing: [0.18, 0.34], scales: "minor", chords: "mist*2 yearn*3 rainy*3 onesix*3 lift*2 skyline*2",
+    kick: "step4*4 step*3 step3*2 broken", kickSound: "kdeep*4 k808tight*3 ktape*2", clap: "garage2*3 garage*3 two4*2 ghosts*2", clapSound: "rimdust*3 rim909*3 sddust*2 sd808*2",
+    hats: "skip4*3 skip*3 broken*2 minimal", hatKit: "dust*4 78*2 606*2", open: "one*3 none*3 last", ride: 0, shaker: 0.3,
+    perc: "drips*3 metalfar*2 glitch*3 blocks*2", bass: "dub1*3 steps*3 garage2*2 wobble", bassSound: "sub*5 reese*4 dubsub*3",
+    keys: "hold*6 long*2 dub3", keySound: "airpad*3 warm*3 haze*3 halo*2 rhodesdark*2", lead: "chop*7 call*3 bells", leadSound: "oohs*5 vox*4 voxhigh*3 fmbell",
+    air: "rain*5 vinyl*5 airhalo*2 airchoir*2", form: "journey*4 slow*3", pump: [0.35, 0.8], space: { room: 1.7, hall: 6.5, tone: 4200, shimmer: 0.1 },
+    feel: feel(0.46, 0.34, 0.44, 0.78, 0.82, 0.38, 0.4), mix: { keys: 3, lead: 1.5, air: 2.5 }, voices: 4, words: "future_garage burial night bus night_bus rainy sad melancholic emotional atmospheric dreamy deep mount_kimbie jamie_xx post-dubstep post_dubstep",
+  },
+  darkgarage: {
+    genre: "garage", name: "Dark garage", blurb: "Bare drums, a growling sub and dread",
+    bpm: [134, 140], swing: [0.16, 0.3], scales: "phrygian*5 minor*4 harmonic*2", chords: "still*4 power*3 neaplong*3",
+    kick: "step*3 step3*3 step4*3 half", kickSound: "k909tight*4 k808tight*2 k909driven*2", clap: "garage2*3 two4*3 wobble*3", clapSound: "sd909snap*4 sd808snap*2 rim909*2",
+    hats: "skip3*3 skip4*3 minimal*2 broken", hatKit: "909*4 606*3", open: "one*3 last*2 none*2", ride: 0, shaker: 0.2,
+    perc: "metalhit*3 rims*3 toms2*2 blocks*2 metalfar", bass: "wobble*5 steps*2 garage3*3 garage4*2", bassSound: "wobble*6 reese*4 sub*3",
+    keys: "none*3 dub2*3 dub3*2 single", keySound: "stab*3 dubchord*3 stringslow hollowstab*2", lead: "call*3 seq*3 none*2 chop", leadSound: "siren*2 hollow*3 bleep*2 koto*2 vox",
+    air: "space*4 wind*2 radio airbowed", form: "dubplate*4 tunnel*3", pump: [0.3, 0.6], space: { room: 1.1, hall: 4.4, tone: 4200, shimmer: 0 },
+    feel: feel(0.64, 0.16, 0.42, 0.66, 0.52, 0.6, 0.45), mix: { bass: 0.5, hats: 1.5, keys: 1 }, voices: 3, words: "dark_garage dark dubstep grime wobble wobbly sinister dread hard heavy croydon benga skream digital_mystikz el-b horsepower",
+  },
+  breakstep: {
+    genre: "garage", name: "Breakstep", blurb: "Rolling breakbeats with a garage bounce",
+    bpm: [130, 137], swing: [0.12, 0.26], scales: "minor", chords: "onefour*3 onesix*3 still*2 epicshort*2 skyline",
+    kick: "breaks*6 step3*2 broken", kickSound: "k909*3 klinn*3 k909driven*2", clap: "breaks*6 ghosts*2 garage2", clapSound: "sd909*4 sdlinn*3 sd909snap*2",
+    hats: "eights*3 hop*3 skip2*3", hatKit: "909*4 linn*4", open: "last*3 two*2 one*2", ride: 0.35, shaker: 0.3,
+    perc: "bongos*3 tamb8*2 euclid*2 rims*2", bass: "garage2*3 warp*3 garage3*3 octaves", bassSound: "reese*5 warp*2 sub*3 analog",
+    keys: "push*3 garage*2 sync*2 long*2", keySound: "stab*3 rave*3 strings*2 pianohouse*2", lead: "chop*5 arp*2 motif*2", leadSound: "voxhigh*3 vox*3 trance*2 hollow",
+    air: "airstrings*2 space vinyl none", form: "club*3 dubplate*4", pump: [0.3, 0.5], space: { room: 1, hall: 3.4, tone: 6000, shimmer: 0 },
+    feel: feel(0.8, 0.48, 0.64, 0.6, 0.4, 0.52, 0.35), voices: 4, words: "breakstep rave energetic overmono dj_hype stanton_warriors",
+  },
+  newwave: {
+    genre: "garage", name: "New wave", blurb: "Glossy chords, big feelings, a chopped voice",
+    bpm: [130, 136], swing: [0.12, 0.24], scales: "minor*5 major*4", chords: "skyline*4 epicshort*3 lift*3 yearn*2 porch*2 tender*3 sunset",
+    kick: "step2*4 step3*3 four*3", kickSound: "k909*3 k909tight*4", clap: "garage*4 two4*4", clapSound: "cp909*3 sd909snap*3 cplinn*2",
+    hats: "skip*4 skip3*3 offghost*2", hatKit: "909*6 808", open: "skip*3 off*3 last", ride: 0.15, shaker: 0.5,
+    perc: "blocks*2 rims*2 euclid*2 glitch*2", bass: "garage2*3 garage1*3 prog*2 steps*2", bassSound: "reese*4 sub*4 analog*2",
+    keys: "push*3 garage2*3 hold*3 long*2", keySound: "warm*2 strings*2 stab*3 rhodes*2 pianohouse*2", lead: "chop*7 arp*3", leadSound: "voxhigh*5 vox*4 sawpluck*2 softpluck*2",
+    air: "airhalo*3 vinyl*2 airstrings*2", form: "journey*2 double*4 dubplate*2", pump: [0.5, 0.8], space: { room: 1.2, hall: 4.6, tone: 6000, shimmer: 0.12 },
+    feel: feel(0.7, 0.62, 0.54, 0.6, 0.56, 0.28, 0.28), mix: { keys: 1, lead: 1 }, voices: 4, words: "modern new_wave_garage emotional euphoric uplifting anthemic happy fred_again disclosure sammy_virji interplanetary_criminal joy_orbison pinkpantheress",
+  },
+
+  // ================================================================ lofi
+  study: {
+    genre: "lofi", name: "Study beats", blurb: "Soft keys and an easy beat to think to",
+    bpm: [74, 84], swing: [0.22, 0.38], scales: "major*5 dorian*3 minor*2", chords: "study*4 porch*4 jazz*3 round*2 stroll*2 onefournine*2",
+    kick: "boombap*4 lazy*4 boombap2", kickSound: "kdust*4 ktape*4 kboom*2", clap: "lofi*4 two4*4", clapSound: "sddust*4 sdtape*3 rimdust*3",
+    hats: "lofi*5 lofi2*3", hatKit: "dust*6 78*2", open: "none*5 last", ride: 0, shaker: 0.25,
+    perc: "none*4 tamb8 rims blocks", bass: "boombap*4 upright*3 lofi*2", bassSound: "round*4 upright*4 sub*2",
+    keys: "lazy*4 lazy2*3 hold*2 charleston", keySound: "lofikeys*6 tapepiano*3 rhodesdark*2", lead: "motif*5 bells*3 none*2", leadSound: "tapevibes*3 feltlead*2 tapenylon*3 rhodeslead",
+    air: "vinyl*7 rain*2 hum*2", form: "tape*4 loop*4", pump: [0.28, 0.6], space: { room: 0.8, hall: 2.6, tone: 3800, shimmer: 0 },
+    feel: feel(0.34, 0.62, 0.42, 0.66, 0.4, 0.44, 0.14), mix: { keys: 5, bass: -3, air: 1.5 }, voices: 4, words: "study studying focus coding reading working homework chill chilled relaxing lofi_girl nujabes",
+  },
+  boombap: {
+    genre: "lofi", name: "Boom bap", blurb: "Knocking drums and a dusty loop",
+    bpm: [84, 94], swing: [0.18, 0.34], scales: "minor", chords: "onesix*3 stroll*3 onefournine*3 stillnine*2 steps*2",
+    kick: "boombap*5 boombap2*5", kickSound: "kboom*6 kdust*3", clap: "two4*4 lofi*4 ghosts*2", clapSound: "sdtape*5 sddust*3 sd909",
+    hats: "lofi*4 lofi2*4 eights*2", hatKit: "dust*5 linn*2", open: "last*3 one*2 none*3", ride: 0.05, shaker: 0.15,
+    perc: "tamb8*3 bongos*2 bell707 blocks", bass: "boombap*5 upright*3 stroll", bassSound: "upright*5 round*3 boom*2",
+    keys: "chops*5 lazy2*3 stab2*2", keySound: "tapepiano*5 lofikeys*3 vibes*2", lead: "chop*3 motif*3 none*2 call", leadSound: "tapevibes*3 vox*2 oohs koto*2 rhodeslead",
+    air: "vinyl*8 radio*2 hum", form: "tape*5 loop*2", pump: [0.25, 0.5], space: { room: 0.6, hall: 2, tone: 4200, shimmer: 0 },
+    feel: feel(0.55, 0.38, 0.5, 0.68, 0.24, 0.62, 0.2), mix: { keys: 5, bass: -2, hats: 1, air: 1.5 }, voices: 4, words: "boom_bap boombap hip_hop hip-hop rap head_nod hard raw dirty golden_age 90s j_dilla dilla madlib mf_doom pete_rock dj_premier",
+  },
+  jazzhop: {
+    genre: "lofi", name: "Jazz hop", blurb: "Brushes, upright bass and ninth chords",
+    bpm: [80, 92], swing: [0.24, 0.4], scales: "major*4 dorian*5 minor*2", chords: "jazz*5 stroll*4 porch*3 round*3 dorianlift*2 study*2",
+    kick: "lazy*4 boombap*4", kickSound: "ktape*5 kdust*4", clap: "ghosts*4 lofi*3 two4*2", clapSound: "brush*5 rimdust*3 sddust*2",
+    hats: "brush*5 lofi2*3", hatKit: "78*4 dust*4", open: "none*4 last", ride: 0.4, shaker: 0.2,
+    perc: "none*5 bongos blocks", bass: "upright*5 stroll*5 walk*2", bassSound: "upright*9 round",
+    keys: "charleston*4 lazy2*3 chops*3 deep", keySound: "lofikeys*5 rhodesdark*3 tapepiano*3", lead: "motif*7 call*2", leadSound: "tapevibes*5 tapenylon*3 rhodeslead*2 feltlead",
+    air: "vinyl*6 hum*2 none", form: "loop*4 tape*3", pump: [0.18, 0.5], space: { room: 0.9, hall: 2.8, tone: 4600, shimmer: 0 },
+    feel: feel(0.42, 0.6, 0.52, 0.76, 0.38, 0.3, 0.22), mix: { keys: 4, bass: -2, lead: 2, hats: 2 }, voices: 4, words: "jazz_hop jazzhop chillhop jazzy jazz bluesy smooth swinging cafe coffee_shop late_night midnight elegant bill_evans",
+  },
+  rainy: {
+    genre: "lofi", name: "Rainy day", blurb: "Felt piano at a wet window",
+    bpm: [68, 78], swing: [0.16, 0.32], scales: "minor", chords: "rainy*4 sigh*4 fall*2 onesix*3 yearn*2",
+    kick: "lazy*6 slow*2", kickSound: "ktape*6 kdust*2", clap: "two4*3 half*2 rimsparse*2 lofi*2", clapSound: "rimdust*4 brush*2 sddust*3",
+    hats: "lofi*3 minimal*2 brush*2", hatKit: "dust*5 78*2", open: "none", ride: 0, shaker: 0.1,
+    perc: "none*4 drips*2", bass: "lofi*3 stroll*2 steps*3 root", bassSound: "round*4 sub*3 upright*3",
+    keys: "lazy*4 hold*4", keySound: "tapepiano*6 felt*4 lofikeys", lead: "motif*5 bells*4 none", leadSound: "feltlead*5 musicbox*2 tapevibes*2 tapenylon*2",
+    air: "rain*9 vinyl*4", form: "loop*4 tape*3", pump: [0.2, 0.7], space: { room: 1.2, hall: 4.2, tone: 3600, shimmer: 0 },
+    feel: feel(0.26, 0.32, 0.38, 0.55, 0.6, 0.36, 0.14), mix: { keys: 6, bass: -4, lead: 2, hats: 2, air: 3 }, voices: 4, words: "rainy sad lonely melancholic melancholy heartbroken nostalgic autumn moody idealism",
+  },
+  sleepy: {
+    genre: "lofi", name: "Sleepy", blurb: "Hardly a beat, only a warm glow",
+    bpm: [62, 72], swing: [0.14, 0.28], scales: "major*6 lydian*2 dorian", chords: "tender*4 porch*3 study*3 plagal*2 float*2",
+    kick: "slow*5 heart*3 none", kickSound: "ktape*5 kheart*4", clap: "rimsparse*4 half*2 none*3", clapSound: "rimdust*5 brush*3",
+    hats: "sparse*3 brush*2 none*3", hatKit: "78*3 dust*3", open: "none", ride: 0, shaker: 0.05,
+    perc: "none*5 drips", bass: "root*4 steps*3 stroll*2", bassSound: "sub*4 round*3 upright*2",
+    keys: "hold*5 lazy*4", keySound: "lofikeys*4 felt*3 warm*3 tapeguitar*2", lead: "bells*5 motif*3 loops*2", leadSound: "musicbox*3 kalimba*2 feltlead*3 celesta tapevibes*3",
+    air: "vinyl*4 rain*3 sea*2 birds hum*2", form: "loop*6", pump: [0.12, 0.8], space: { room: 1.4, hall: 5, tone: 3400, shimmer: 0.1 },
+    feel: feel(0.14, 0.72, 0.3, 0.44, 0.66, 0.24, 0.1), mix: { keys: 5, bass: -2, lead: 2, air: 3 }, voices: 4, words: "sleepy sleep sleeping asleep nap bedtime soft calm gentle quiet lullaby baby cozy warm night",
+  },
+  bossalofi: {
+    genre: "lofi", name: "Bossa", blurb: "Nylon guitar on a slow afternoon",
+    bpm: [74, 88], swing: [0.04, 0.16], scales: "major*5 dorian*4 minor*2", chords: "jazz*5 round*3 porch*3 stroll*3 float*2",
+    kick: "bossa*8", kickSound: "ktape*5 kdust*3", clap: "rimbossa*8 rimclave*2", clapSound: "rimdust*6 rimlinn*2",
+    hats: "brush*3 lofi*3", hatKit: "78*5 dust*3", open: "none*5 last", ride: 0, shaker: 0.85,
+    perc: "bongos*3 none*3 tumbao2", bass: "bossa*8 stroll", bassSound: "upright*7 round*3",
+    keys: "bossa*8 lazy2", keySound: "tapeguitar*8 lofikeys*2", lead: "motif*7 call*2", leadSound: "tapevibes*3 oohs*2 whistle*2 tapenylon*2 rhodeslead",
+    air: "vinyl*4 birds*3 sea*2", form: "loop*4 tape*3", pump: [0.1, 0.5], space: { room: 0.9, hall: 2.8, tone: 4800, shimmer: 0 },
+    feel: feel(0.38, 0.72, 0.52, 0.5, 0.4, 0.22, 0.12), mix: { keys: 6, bass: -2.5, lead: 3, hats: 1, air: 2 }, voices: 4, words: "bossa bossa_nova brazil brazilian latin sunny summer beach tropical happy joao_gilberto",
+  },
+  tapesoul: {
+    genre: "lofi", name: "Tape soul", blurb: "Chopped soul record, warm and wobbly",
+    bpm: [78, 90], swing: [0.24, 0.4], scales: "minor*6 major*4", chords: "soulturn*4 velvet*4 porch*3 tender*3 stroll*2",
+    kick: "boombap2*5 boombap*3 lazy", kickSound: "kboom*4 kdust*4", clap: "lofi*4 ghosts*3", clapSound: "sdtape*5 sddust*3 cplinn*2",
+    hats: "lofi2*4 lofi*3 hop", hatKit: "dust*5 linn*2 707", open: "last*3 none*3", ride: 0.05, shaker: 0.3,
+    perc: "tamb*3 tamb8*3 bongos", bass: "boombap*4 walk*2 upright*3", bassSound: "round*5 upright*3 organ",
+    keys: "chops*7 lazy2*2", keySound: "tapepiano*3 lofikeys*3 organ90*2 strings*2", lead: "chop*8 motif*2", leadSound: "voxhigh*4 vox*3 oohs*4",
+    air: "vinyl*8 hum*2 airstrings", form: "tape*5 loop*2", pump: [0.4, 0.6], space: { room: 0.8, hall: 2.6, tone: 4000, shimmer: 0 },
+    feel: feel(0.48, 0.58, 0.5, 0.78, 0.36, 0.54, 0.24), mix: { keys: 4.5, bass: -2, lead: 1.5, hats: 2 }, voices: 4, words: "soul soulful chopped sampled motown romantic sexy nostalgic vintage 70s knxwledge tape vhs",
+  },
+  chillwave: {
+    genre: "lofi", name: "Chillwave", blurb: "Sun-bleached synths on an old cassette",
+    bpm: [80, 96], swing: [0.06, 0.2], scales: "minor*5 major*4 mixolydian", chords: "skyline*3 sunset*3 tender*3 lift*2 float*3 epicshort*2",
+    kick: "boombap*3 step*3 half*2", kickSound: "k808tight*3 kdust*3 klinn*2", clap: "two4*6 lofi*2", clapSound: "cplinn*3 sdlinn*2 sdtape*3 cp808*2",
+    hats: "eights*3 lofi*3 sixteen", hatKit: "linn*4 808*2 dust*2", open: "last*3 one*2 none*2", ride: 0, shaker: 0.3,
+    perc: "tamb8*2 none*3 blocks", bass: "lofi*3 boombap*3 octaves*2", bassSound: "analog*4 round*3 sub*2",
+    keys: "hold*5 lazy*3 long*2", keySound: "haze*4 warm*4 filterdisco*2 lofikeys*2", lead: "motif*4 arp*4 loops", leadSound: "softpluck*4 whistle*3 hollow*2 tapevibes",
+    air: "hum*3 sea*3 vinyl*2 airhalo*2", form: "loop*4 journey*2", pump: [0.5, 0.8], space: { room: 1.5, hall: 5, tone: 4200, shimmer: 0.12 },
+    feel: feel(0.44, 0.66, 0.46, 0.4, 0.7, 0.42, 0.24), mix: { keys: 5, bass: -3, lead: 2, hats: 1 }, voices: 4, words: "chillwave vaporwave hazy dreamy sunset summer beach retro 80s vhs washed_out toro_y_moi",
+  },
 };
 
 /** Which drum machine sounds make up a hat kit. */
@@ -317,7 +471,7 @@ export function weights(text: string): Record<string, number> {
 export function styleTitle(id: string): string {
   const s = STYLES[id];
   if (!s) return id;
-  return /house|techno|ambient|garage|touch/i.test(s.name) ? s.name : `${s.name} ${s.genre}`;
+  return /house|techno|ambient|garage|touch/i.test(s.name) ? s.name : `${s.name} ${GENRE_NAMES[s.genre]}`;
 }
 
 export const stylesOf = (genre: Genre) => Object.keys(STYLES).filter((id) => STYLES[id].genre === genre);

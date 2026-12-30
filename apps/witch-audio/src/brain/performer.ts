@@ -94,7 +94,7 @@ function movesFor(song: Song, cycle: number, playing: (id: TrackId) => boolean):
   const inPhrase = cycle % 4;
   if (inPhrase === 0 || song.drift <= 0.01) return [];
   const dice = new Dice(song.seed, `drift${cycle}`);
-  const slow = song.genre === "ambient" ? 0.6 : 1;
+  const slow = song.genre === "ambient" ? 0.6 : song.genre === "lofi" ? 0.7 : 1;
   const count = [0, 0.9, 0.7, 1.7][inPhrase] * song.drift * 1.5 * slow;
   const total = Math.floor(count) + (dice.chance(count % 1) ? 1 : 0);
   const out: Move[] = [];
@@ -113,7 +113,8 @@ const RUNS = [[12, 14, 15], [13, 14, 15], [12, 13, 14, 15], [10, 12, 13, 15], [8
 function drumFill(song: Song, dice: Dice): Ev[] {
   const run = dice.pick(RUNS);
   const own = song.tracks.clap.layers[0]?.voice;
-  const kind = dice.weigh<"own" | "toms" | "snare">([["own", own ? 3 : 0], ["toms", 2], ["snare", 2]]);
+  // Loud toms and snares would tear a hole into a dusty beat.
+  const kind = song.genre === "lofi" && own ? "own" : dice.weigh<"own" | "toms" | "snare">([["own", own ? 3 : 0], ["toms", 2], ["snare", 2]]);
   const toms = song.genre === "house" ? ["conga808hi", "tommid", "tomlo"] : ["tomhi", "tommid", "tomlo"];
   return run.map((s, i) => {
     const gain = 0.45 + (0.45 * (i + 1)) / run.length;
@@ -152,7 +153,7 @@ export function perform(song: Song, place: Place, heard: Heard): Performed {
   const dice = new Dice(song.seed, `bar${cycle}`);
   const events = {} as Record<TrackId, Ev[]>;
   const filters = {} as Record<TrackId, number>;
-  const ambient = song.genre === "ambient";
+  const ambient = song.genre === "ambient", gentle = ambient || song.genre === "lofi";
   const progress = (bar + 1) / section.bars;
   const said: string[] = [];
 
@@ -201,7 +202,7 @@ export function perform(song: Song, place: Place, heard: Heard): Performed {
     }
   }
   if (section.end === "swell" && place.next && left === Math.min(2, section.bars)) {
-    events.air = [...events.air, riser(left, ambient ? 0.1 : 0.22)];
+    events.air = [...events.air, riser(left, gentle ? 0.1 : 0.22)];
     said.push(`swelling into the ${place.next.kind}`);
   }
   // Every eighth bar gets a small punctuation mark of its own.
@@ -209,7 +210,7 @@ export function perform(song: Song, place: Place, heard: Heard): Performed {
     events.kick = events.kick.filter((e) => e.at < 0.86);
     events.clap = [...events.clap, ...drumFill(song, dice).slice(-2)];
   }
-  if (bar === 0 && !place.fresh && !ambient && (section.kind === "drop" || section.kind === "lift" || section.kind === "groove") && place.section > 0) {
+  if (bar === 0 && !place.fresh && !gentle && (section.kind === "drop" || section.kind === "lift" || section.kind === "groove") && place.section > 0) {
     events.hats = [...events.hats, shot("crash", 0, 1, section.kind === "drop" ? 0.75 : 0.5, { room: 0.2 })];
     if (section.kind === "drop") events.kick = [...events.kick, { at: 0, len: 0.5, src: [], value: { s: "sine", note: 28 + ((song.root + 8) % 12), penv: 24, pdecay: 0.09, decay: 1.1, sustain: 0, distort: 0.6, gain: 0.5, orbit: 1 } }];
   }

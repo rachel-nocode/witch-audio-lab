@@ -1,6 +1,6 @@
 # witch.audio
 
-A pocket studio for techno, house and ambient, and its plugins.
+A pocket studio for techno, house, UK garage, lofi and ambient, and its plugins.
 
 Each plugin is its own Vite app in `apps/<name>`, served by the directory site (`apps/web`) at `/<name>`.
 The home page is the DAW, `apps/witch-audio`. The shelf with all plugins is at `/plugins`.

@@ -1,5 +1,5 @@
 // Writes the eight parts. Every part is drafted several times and the best draft wins.
-import type { Chord, Hit, Layer, Macros, Note, TrackId } from "../types.ts";
+import type { Chord, Genre, Hit, Layer, Macros, Note, TrackId } from "../types.ts";
 import { Dice } from "./dice.ts";
 import type { Weighted } from "./dice.ts";
 import { BASSES, CELLS, CHORDS, CLAPS, HATS, KICKS, OPENS, PERC, RIDES, SHAKERS } from "./grooves.ts";
@@ -163,9 +163,14 @@ export function makeHats(ctx: Ctx, dice: Dice): Layer[] {
   return out;
 }
 
-const EUCLID_SOUNDS: Record<string, string> = {
+/** Genres whose basses walk about, and whose chords like a pad behind them. */
+const LIKE_HOUSE = new Set<Genre>(["house", "garage", "lofi"]);
+
+const EUCLID_SOUNDS: Record<Genre, string> = {
   techno: "rimperc*3 tomlo*2 tommid*2 metalhi*3 clave808*2 conga808hi*2 conga808lo*2 zap wood cowbell blip*2 tom808lo",
   house: "congahi*3 congalo*3 bongohi*3 bongolo*2 woodhi*2 wood*2 clave*2 rimperc*2 tom808hi agogolo cowbell707",
+  garage: "woodhi*3 wood*3 rimperc*3 bongohi*2 bongolo*2 clave808*2 conga808hi cowbell blip",
+  lofi: "wood*2 woodhi*2 rimperc*3 shakersmall*2 bongohi congahi clave",
   ambient: "drip*3 wood*2 woodhi*2 glitch1 conga808hi clave808*2 rimperc*2 metalhi",
 };
 
@@ -361,7 +366,7 @@ export function makeBass(ctx: Ctx, dice: Dice): Layer[] {
     (x) => {
       const clash = x.filter((n) => kick.has(n.s % 16) && n.d < 4).length / Math.max(1, x.length);
       const colors = new Set(x.map((n) => mod(n.p, 7))).size;
-      const want = 1.5 + feel.weird * 2 + (style.genre === "house" ? 1.2 : 0);
+      const want = 1.5 + feel.weird * 2 + (LIKE_HOUSE.has(style.genre) ? 1.2 : 0);
       return -clash * (style.genre === "techno" ? 1.4 : 0.6) - Math.abs(colors / Math.sqrt(ctx.chords.length) - want) * 0.4 + x.length / steps;
     },
   );
@@ -440,7 +445,7 @@ export function makeKeys(ctx: Ctx, dice: Dice): Layer[] {
       (x) => syncopation(x.map((n) => n.s)) - x.reduce((sum, n) => sum + busy[n.s % 16], 0) / x.length * 0.25,
     );
     out.push(makeLayer(voice, dice, { steps, notes }));
-    const pad = ctx.keep?.[1] ?? (style.genre === "house" && !PADS.has(voice) && dice.chance(0.2 + feel.space * 0.35) ? sound.pick(["warm", "strings", "airpad", "haze"]) : undefined);
+    const pad = ctx.keep?.[1] ?? (LIKE_HOUSE.has(style.genre) && !PADS.has(voice) && dice.chance(0.2 + feel.space * 0.35) ? sound.pick(["warm", "strings", "airpad", "haze"]) : undefined);
     if (pad) out.push(makeLayer(pad, dice, { steps: loopBars(ctx.chords) * 16, level: 0.55 }));
   }
   return out;

@@ -30,7 +30,7 @@ function partNow(song: Song, id: TrackId): string {
 /** The whole task in one message. */
 export function briefFor(text: string, song: Song): string {
   const voices = TRACKS.map((id) => `${id}: ${voicesFor(id).map((v) => `${v}=${VOICES[v].label} (${VOICES[v].play})`).join(", ")}`).join("\n");
-  return `You compose for a phone music app that makes techno, house and ambient. Someone typed a wish. Answer with one JSON object and nothing else.
+  return `You compose for a phone music app that makes techno, house, UK garage, lofi and ambient. Someone typed a wish. Answer with one JSON object and nothing else.
 
 WISH: ${JSON.stringify(text)}
 

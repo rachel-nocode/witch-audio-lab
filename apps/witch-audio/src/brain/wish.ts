@@ -1,6 +1,6 @@
 // Understands a typed wish without any help from the internet: "dark dub techno in F minor,
 // no hats, 122" becomes settings for the composer, "darker, add a piano" becomes changes.
-import { TRACKS } from "../types.ts";
+import { GENRES, GENRE_NAMES, TRACKS } from "../types.ts";
 import type { Genre, Layer, MacroId, Macros, Song, TrackId } from "../types.ts";
 import { SECTION_NAMES } from "./form.ts";
 import type { SongLength, Where } from "./form.ts";
@@ -42,7 +42,7 @@ export interface Reading {
 
 /** What the empty box shows, one after the other. More than 26 letters do not fit on a small phone. */
 export const EXAMPLES = [
-  "dub techno, no hats, 122", "add strings and rain", "busier hats, darker bass", "make it ambient", "keep the drums, new melody",
+  "dub techno, no hats, 122", "add strings and rain", "speed garage at 134", "rainy lofi with a piano", "busier hats, darker bass", "make it ambient", "keep the drums, new melody",
   "swap the lead for bells", "deep house with an organ", "less reverb on the clap", "new chords in F minor", "funkier bass, a bit slower",
   "add a break, longer intro", "jazzy chords", "offbeat hats, rolling bass",
 ];
@@ -91,19 +91,23 @@ function phrasesIn(text: string): Set<string> {
   const all = PHRASES.filter(saysIn(text)), plain = (phrase: string) => ` ${phrase.replaceAll("-", " ")} `;
   return new Set(all.filter((p) => !all.some((q) => q.length > p.length && plain(q).includes(plain(p)))));
 }
-const isLofi = (word: string) => /^lo-?fi$/.test(word);
+const isLofi = (word: string) => word === "lofi";
+const isTint = (genre: Genre) => genre === "lofi" || genre === "garage";
 
+/** "Lofi house" is house, and "garage techno" is techno: these two also say how another genre should sound. */
+const NAMED_FIRST: Genre[] = [...GENRES].sort((a, b) => Number(isTint(a)) - Number(isTint(b)));
 /** Which genre and style the words point to. `things` are the parts and sounds that a new song should have. */
 function styleIn(text: string, open?: Song, things?: Thing[]): Pick<Wish, "genre" | "style"> {
   const says = saysIn(text), said = phrasesIn(text);
-  let genre = (["techno", "house", "ambient"] as Genre[]).find(says), style: string | undefined, best = 0.5;
+  let genre = NAMED_FIRST.find(says), style: string | undefined, best = 0.5;
   if (says("tech house")) genre = "house";
   if (says("ambient techno") || says("ambient house")) genre = "ambient";
   for (const [id, s] of Object.entries(STYLES)) {
     if (genre && s.genre !== genre) continue;
     // Next to a song of another genre, "hard" and "deep" say how the music feels. "Jazzy" does, too, unless it asks for a new song. Only "lofi" names a style everywhere.
     const near = !!genre || !open || s.genre === open.genre, counts = (word: string) => near || !isFeeling(word) || (!!things && isBlend(word)) || isLofi(word);
-    let score = [s.name.toLowerCase(), id].some((name) => says(name) && counts(name)) ? 2.5 : 0;
+    // The id of a style can be the name of a genre, and then it says nothing about the style.
+    let score = [s.name.toLowerCase(), id].some((name) => !(GENRES as readonly string[]).includes(name) && says(name) && counts(name)) ? 2.5 : 0;
     for (const phrase of phrasesOf(id)) {
       // Words like "dark" point to a style too, but only weakly, and never away from the song that is open.
       if (said.has(phrase) && counts(phrase)) score += !isFeeling(phrase) ? 2 : !things ? 0 : isBlend(phrase) ? 1 : 0.6;
@@ -120,14 +124,18 @@ function styleIn(text: string, open?: Song, things?: Thing[]): Pick<Wish, "genre
 /** What a song borrows from a style to sound a bit like it: "jazzy techno" gets the chords of deep house, and "latin techno" the drums of afro house. */
 const LENDS: Record<string, TrackId[]> = {
   peak: ["keys"], hypnotic: ["perc", "lead"], acid: ["bass"], dub: ["keys"], melodic: ["lead", "keys"], hard: ["kick"], minimal: ["perc"], detroit: ["keys", "lead"],
-  deep: ["keys"], classic: ["keys"], tech: ["bass"], garage: ["lead"], french: ["keys"], lofi: ["keys", "air"], progressive: ["lead"], afro: ["perc"],
+  deep: ["keys"], classic: ["keys"], tech: ["bass"], garage: ["kick", "hats"], french: ["keys"], lofi: ["keys", "air"], progressive: ["lead"], afro: ["perc"],
+  speedgarage: ["bass"], sheffield: ["bass"], sunday: ["keys"], futuregarage: ["lead", "air"], darkgarage: ["bass"], breakstep: ["kick", "clap"], newwave: ["lead"],
+  study: ["keys", "air"], boombap: ["kick", "clap"], jazzhop: ["keys"], rainy: ["keys", "air"], sleepy: ["keys", "air"], bossalofi: ["keys"], tapesoul: ["keys", "lead"], chillwave: ["keys"],
   drift: ["keys", "air"], drone: ["air"], space: ["lead", "air"], pulse: ["perc", "lead"], dubamb: ["keys"], glass: ["lead"], dawn: ["keys", "air"], dark: ["keys", "air"],
 };
 
 /** Words that point to another style than the song has, each with the style that it borrows from. One of the same genre goes best with it. */
 function lentIn(text: string, own?: string, genre?: Genre): [phrase: string, style: string][] {
   const mine = own ? phrasesOf(own) : [], order = [...(genre ? stylesOf(genre) : []), ...Object.keys(STYLES)];
-  return [...phrasesIn(text)].filter((p) => !mine.includes(p) && (!isFeeling(p) || isBlend(p) || isLofi(p))).map((p) => [p, order.find((id) => phrasesOf(id).includes(p)) as string]);
+  const tints = GENRES.filter((g) => isTint(g) && g !== genre && g !== own && saysIn(text)(g)), others = [...phrasesIn(text)].filter((p) => !mine.includes(p) && !GENRES.some((g) => g === p) && (!isFeeling(p) || isBlend(p)));
+  // Both of these genres have a style of the same name, which says best what they are about.
+  return [...tints.map((g): [string, string] => [g, g]), ...others.map((p): [string, string] => [p, order.find((id) => phrasesOf(id).includes(p)) as string])];
 }
 
 /** A piano that plays the melody here is "the piano", although most songs play their chords on one. "Add a piano" asks for another one, and only chords can be "offbeat". */
@@ -194,12 +202,12 @@ export function readWish(text: string, open?: Song): Reading {
   // "Make it ambient": the style of that genre that is closest to this song.
   if (!isNew && wish.genre && !wish.style && open && wish.genre !== open.genre) wish.style = nearest(open.style, wish.genre);
   const genre = wish.genre ?? open?.genre;
-  if (wish.genre) heard.unshift(wish.style ? styleTitle(wish.style).toLowerCase() : wish.genre);
+  if (wish.genre) heard.unshift(wish.style ? styleTitle(wish.style).toLowerCase().replace("uk ", "UK ") : GENRE_NAMES[wish.genre]);
   else if (isNew) heard.unshift("a new song");
 
   // Feelings and speed
   let push = 0;
-  const title = wish.style ? ` ${STYLES[wish.style].name.toLowerCase()} ${wish.style} ` : "";
+  const title = wish.style ? ` ${STYLES[wish.style].name.toLowerCase()} ${wish.style} ${wish.genre} ` : "";
   const feel = (t: Token) => {
     const length = stems(t.word).find((w) => w === "short" || w === "long");
     if (t.job === "Q") push += t.way * t.much;
@@ -218,7 +226,7 @@ export function readWish(text: string, open?: Song): Reading {
   };
   for (const t of moods) if (!shift || t.job !== "Q") feel(t);
   // "Jazzy" next to techno: the song stays what it is, and borrows a part or two.
-  const lent = lentIn(free, wish.style ?? (isNew ? undefined : open?.style), genre), own = wish.style ? phrasesOf(wish.style) : [];
+  const lent = lentIn(free, wish.style ?? (isNew ? undefined : open?.style), genre), own = [...(wish.genre ? [wish.genre as string] : []), ...(wish.style ? phrasesOf(wish.style) : [])];
   for (const t of colors) if (!own.includes(t.word)) feel(t);
   for (const [phrase] of lent) if (!colors.some((t) => t.word === phrase)) say(phrase);
   if (shift) {
