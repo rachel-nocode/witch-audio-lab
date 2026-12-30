@@ -26,6 +26,8 @@ export interface Prefs {
   plays?: boolean;
   /** Seconds that taps along with the music come late on this phone. */
   late?: number;
+  /** The Tap Kit leaves every tap where it is, without help from the groove. */
+  loose?: boolean;
 }
 
 export interface Kept {

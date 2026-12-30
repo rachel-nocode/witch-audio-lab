@@ -455,16 +455,17 @@ class Engine {
     return loaded.parts[id].flatMap((p) => eventsIn(p, 0, song.bpm / 240)).filter((ev) => ev.at < 1 / 32).map((ev) => ({ ...ev, len: Math.min(ev.len, 1) }));
   }
 
-  /** Gets a drum ready to be played by hand, with nothing left to wait for. Call it from a tap, because it opens the sound. */
-  async drum(song: Song, id: TrackId, layer: Layer): Promise<(v: number) => void> {
+  /** Gets a drum ready to be played by hand, with nothing left to wait for: right away, or `at` a time of the audio clock. Call it from a tap, because it opens the sound. */
+  async drum(song: Song, id: TrackId, layer: Layer): Promise<(v: number, at?: number) => void> {
     const booting = this.boot();
     void this.ac?.resume();
     await booting;
     const evs = await this.single(song, id, { ...layer, on: true, steps: 16, hits: [{ s: 0, v: 1 }] }), dur = 240 / song.bpm;
-    return (v) => {
+    return (v, at = 0) => {
       if (this.lent) return;
       this.wake();
-      for (const ev of evs) fire(id, { ...ev, value: { ...ev.value, gain: Number(ev.value.gain ?? 1) * v } }, (this.ac as AudioContext).currentTime + 0.004, dur, 1 / dur, 0).catch((e: Error) => this.tell("error", e));
+      const now = (this.ac as AudioContext).currentTime + 0.004;
+      for (const ev of evs) fire(id, { ...ev, value: { ...ev.value, gain: Number(ev.value.gain ?? 1) * v } }, Math.max(at, now), dur, 1 / dur, 0).catch((e: Error) => this.tell("error", e));
     };
   }
 
@@ -685,13 +686,13 @@ class Engine {
     for (const id of TRACKS) this.desk?.send({ type: "listen", i: trackIndex(id) });
   }
 
-  /** The next sixteenth, on the audio clock and counted from the start of the song. Null while nothing plays. */
-  nextStep(): { at: number; step: number } | null {
+  /** The next sixteenth, on the audio clock and counted from the start of the song, which starts over at its end. Null while nothing plays. */
+  nextStep(): { at: number; step: number; section: number } | null {
     const { ac } = this, soon = (ac?.currentTime ?? 0) + 0.005;
     const bar = this.bars.find((b) => b.start + b.dur > soon) ?? this.bars[this.bars.length - 1];
     if (!this.playing || !bar) return null;
     const n = Math.max(0, Math.ceil(((soon - bar.start) / bar.dur) * 16));
-    return { at: bar.start + (n * bar.dur) / 16, step: bar.place.cycle * 16 + n };
+    return { at: bar.start + (n * bar.dur) / 16, step: bar.place.cycle * 16 + n, section: bar.place.section };
   }
 
   /** Twists parts by hand between two audio times. The same twist again changes its end or its size. */

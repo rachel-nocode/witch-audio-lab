@@ -457,9 +457,11 @@ button.deck { align-items: center; }
 .kit-pads small { color: var(--grey); font-size: 11.5px; }
 .kit-pads button.down { --fill: var(--part); color: var(--ground); }
 .kit-pads button.down small { color: inherit; }
+.kit-pads button.cue { box-shadow: inset 0 0 0 2px var(--part); }
 .beats { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px 1px; }
 .beats i { height: 11px; background: var(--dim); opacity: 0.45; }
 .beats i:nth-child(4n + 1) { opacity: 0.8; }
+.beats i.hint { background: color-mix(in srgb, var(--part) 45%, transparent); }
 .beats i.old { background: var(--grey); opacity: 0.8; }
 .beats i.mine { background: var(--part); opacity: calc(0.4 + 0.6 * var(--v)); }
 .beats i.now { box-shadow: 0 0 0 1px var(--light); }

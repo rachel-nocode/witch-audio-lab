@@ -1,5 +1,8 @@
 // Turns taps of a thumb into a drum pattern of two bars: each tap finds its place on the grid of the song.
 import type { Hit, Layer, Song, Track, TrackId } from "../types.ts";
+import { reroll } from "./compose.ts";
+import { isOwn } from "./own.ts";
+import { VOICES } from "./voices.ts";
 
 /** The parts that have a pad. */
 export const TAPS = ["kick", "clap", "hats", "perc"] as const;
@@ -9,10 +12,32 @@ export const LOOP = 32;
 
 const wrap = (s: number) => ((s % LOOP) + LOOP) % LOOP;
 
-/** The step that a tap was meant for. `at` counts sixteenths since the start of the song, and every second one swings late. */
-export function snap(at: number, swing: number): number {
-  const near = Math.round(at), off = (s: number) => Math.abs(s + (s % 2 ? swing : 0) - at);
+/** How far a step of the groove reaches for a tap, in sixteenths. Less than one, so a clean tap next to it stays where it is. */
+const PULL = 0.6;
+
+/** The step that a tap was meant for. `at` counts sixteenths since the start of the song, and every second one swings late. The steps of a `groove` draw taps to them. */
+export function snap(at: number, swing: number, groove: Hit[] = []): number {
+  const near = Math.round(at), steps = new Set(groove.map((h) => h.s)), off = (s: number) => Math.abs(s + (s % 2 ? swing : 0) - at) - (steps.has(wrap(s)) ? PULL : 0);
   return wrap([near - 1, near, near + 1].reduce((best, s) => (off(s) < off(best) ? s : best)));
+}
+
+/** For songs whose style has hardly any drums. */
+const BASIC: Record<Tap, number[]> = { kick: [0, 8, 16, 24], clap: [8, 24], hats: [2, 6, 10, 14, 18, 22, 26, 30], perc: [3, 11, 14, 19, 27, 30] };
+/** So many ideas are compared for every pad. */
+const IDEAS = 6;
+
+/** Two bars that a drum could play in this song: what the style would write for it, in the version that gets least in the way of the other drums. */
+export function grooveFor(song: Song, id: Tap, seed: number): Hit[] {
+  const others = new Set(TAPS.filter((t) => t !== id).flatMap((t) => song.tracks[t].layers.filter((l) => l.on).slice(0, 1).flatMap((l) => overLoop(l).map((h) => h.s))));
+  const ideas = Array.from({ length: IDEAS }, (_, i) => reroll(song, id, "all", seed + i).tracks[id].layers.find((l) => VOICES[l.voice].play === "hit")).map((l) => (l ? overLoop(l) : [])).filter((hits) => hits.length > 1);
+  const crowd = (hits: Hit[]) => hits.filter((h) => others.has(h.s)).length / hits.length;
+  return ideas.length ? ideas.reduce((a, b) => (crowd(b) < crowd(a) ? b : a)) : BASIC[id].map((s) => ({ s, v: 0.8 }));
+}
+
+/** The hits of a layer in the first two bars. */
+function overLoop({ hits, steps }: Layer): Hit[] {
+  const times = Math.ceil(LOOP / steps);
+  return Array.from({ length: times }, (_, i) => hits.map((h) => ({ s: h.s + i * steps, v: h.v }))).flat().filter((h) => h.s < LOOP);
 }
 
 /** Adds a hit. Twice on the same step counts once, at the louder one. */
@@ -35,15 +60,34 @@ export function tapIn(song: Song, id: Tap, layer: Layer, hit: Hit, here: number)
 
 const eachDrum = (song: Song, work: (layers: Layer[]) => Layer[]): Song => TAPS.reduce((now, id) => change(now, id, { layers: work(now.tracks[id].layers) }), song);
 
-/** Whether the drums that were written before are silent. */
-export const isAlone = (song: Song): boolean => TAPS.some((id) => song.tracks[id].layers.some((l) => l.hushed));
+/** What the drums of the song do beside the tapped ones: a drum makes room for its tapped twin and the others keep to their first sound, or all play on, or none does. */
+export type Room = "room" | "all" | "mine";
+const ROOMS: Room[] = ["room", "all", "mine"];
 
-/** Silences all drums but the tapped ones, or brings them back. What was off before stays off. */
-export const alone = (song: Song, on: boolean): Song =>
-  eachDrum(song, (layers) => layers.map(({ hushed, ...l }) => (on && l.on && !l.tapped ? { ...l, on: false, hushed: true as const } : hushed ? (on ? { ...l, hushed } : { ...l, on: true }) : l)));
+const hasTaps = (layers: Layer[]) => layers.some((l) => l.tapped);
+/** Whether anything in the song was tapped. */
+export const isTapped = (song: Song): boolean => TAPS.some((id) => hasTaps(song.tracks[id].layers));
+
+/** Makes room for the tapped drums. What was off before stays off, and nothing is lost: "all" brings everything back. */
+export function makeRoom(song: Song, room: Room): Song {
+  const how = room === "room" && !isTapped(song) ? "all" : room;
+  return eachDrum(song, (layers) => {
+    // A plugin that plays this part has made its own room.
+    if (how !== "mine" && !hasTaps(layers) && layers.some((l) => l.on && isOwn(l.voice))) return layers;
+    const back = layers.map(({ hushed, ...l }) => (hushed ? { ...l, on: true } : l)), stays = hasTaps(layers) ? undefined : back.find((l) => l.on);
+    return how === "all" ? back : back.map((l) => (!l.on || l.tapped || (how === "room" && l === stays) ? l : { ...l, on: false, hushed: true as const }));
+  });
+}
+
+/** How much room the song makes now. Where that cannot be told apart, it is `guess`. */
+export function roomIn(song: Song, guess: Room = "room"): Room {
+  const looks = (s: Song) => TAPS.map((id) => s.tracks[id].layers.map((l) => (l.on ? 1 : l.hushed ? 2 : 0)).join("")).join();
+  const fits = ROOMS.filter((r) => looks(makeRoom(song, r)) === looks(song));
+  return fits.includes(guess) ? guess : fits[0] ?? guess;
+}
 
 /** Takes the tapped layers out, and brings the other drums back. */
-export const withoutTaps = (song: Song): Song => eachDrum(alone(song, false), (layers) => layers.filter((l) => !l.tapped));
+export const withoutTaps = (song: Song): Song => eachDrum(makeRoom(song, "all"), (layers) => layers.filter((l) => !l.tapped));
 
 /** How late somebody is heard to tap along with a click, in seconds: the middle one of all taps. Null when there are too few, or when they are all over the place. */
 export function lateness(taps: number[], beat: number): number | null {
